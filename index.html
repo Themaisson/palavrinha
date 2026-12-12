@@ -147,7 +147,7 @@
 
     /* Espaço seguro acima da barra de gestos do celular */
     .keyboard-safe-bottom {
-      padding-bottom: max(22px, env(safe-area-inset-bottom, 22px));
+      padding-bottom: calc(26px + env(safe-area-inset-bottom, 0px));
     }
   </style>
 </head>
@@ -191,15 +191,15 @@
     </header>
 
     <!-- Mensagem flutuante (Toast verdinho claro) -->
-    <div class="shrink-0 h-6 flex items-center justify-center">
+    <div class="fixed left-0 right-0 top-[92px] z-40 flex items-center justify-center pointer-events-none">
       <div id="toast" class="opacity-0 transition-opacity duration-200 px-3.5 py-1 rounded-full text-xs font-semibold bg-[#D1FAE5] text-[#065F46] border border-[#6EE7B7] shadow-sm pointer-events-none">
         Mensagem
       </div>
     </div>
 
     <!-- Área dos Tabuleiros -->
-    <main class="flex-1 min-h-0 overflow-y-auto flex flex-col items-center justify-center py-0.5">
-      <div id="boards-container" class="w-full"></div>
+    <main id="boards-area" class="flex-1 min-h-0 overflow-y-auto flex flex-col items-center py-0.5">
+      <div id="boards-container" class="m-auto"></div>
 
       <!-- Barra pós-jogo -->
       <div id="post-game" class="hidden shrink-0 mt-2 flex items-center justify-center gap-2">
@@ -254,7 +254,7 @@
         </div>
       </div>
       <p class="text-xs text-[#64748B] pt-2 border-t border-[#D6D1C7] leading-relaxed">
-        Cada tecla do teclado é dividida nos mesmos quadrantes dos tabuleiros (lado a lado no Dueto/Trio, 2×2 no Quarteto, 3×2 no Hexa) para você saber onde cada letra existe.
+        Cada tecla do teclado é dividida nos mesmos quadrantes dos tabuleiros (lado a lado no Dueto, 2+1 no Trio, 2×2 no Quarteto, 3×2 no Hexa) para você saber onde cada letra existe.
       </p>
     </div>
   </div>
@@ -294,7 +294,7 @@
     const MODES = {
       solo:     { label: "Solo",     boards: 1, attempts: 6,  cols: 1, rows: 1 },
       dueto:    { label: "Dueto",    boards: 2, attempts: 7,  cols: 2, rows: 1 },
-      trio:     { label: "Trio",     boards: 3, attempts: 8,  cols: 3, rows: 1 },
+      trio:     { label: "Trio",     boards: 3, attempts: 8,  cols: 2, rows: 2 },
       quarteto: { label: "Quarteto", boards: 4, attempts: 9,  cols: 2, rows: 2 },
       hexa:     { label: "Hexa",     boards: 6, attempts: 11, cols: 3, rows: 2 }
     };
@@ -467,7 +467,7 @@
           : "mode-btn px-2.5 py-1 rounded-full text-xs font-semibold border bg-white text-[#64748B] border-[#D6D1C7] active:scale-95 transition";
       });
       const cfg = MODES[currentMode];
-      document.getElementById("mode-subtitle").textContent = `${cfg.label} • ${cfg.attempts} tentativas`;
+      document.getElementById("mode-subtitle").textContent = `${cfg.label} • ${cfg.attempts} tentativas • v6`;
     }
 
     function initGame(mode = currentMode) {
@@ -499,42 +499,35 @@
       const container = document.getElementById("boards-container");
       container.innerHTML = "";
 
-      // Mesma proporção elegante e compacta do Quarteto em todos os modos
-      if (cfg.boards === 1) {
-        container.className = "w-full max-w-[285px] mx-auto";
-      } else if (cfg.boards === 2) {
-        container.className = "w-full max-w-[355px] mx-auto grid grid-cols-2 gap-2 items-start";
-      } else if (cfg.boards === 3) {
-        container.className = "w-full max-w-[400px] mx-auto grid grid-cols-3 gap-1.5 items-start";
-      } else if (cfg.boards === 4) {
-        container.className = "w-full max-w-[355px] mx-auto grid grid-cols-2 gap-2 items-start";
-      } else {
-        container.className = "w-full max-w-[410px] mx-auto grid grid-cols-3 gap-1.5 items-start";
-      }
-
+      // Grade de tabuleiros: tamanho das caixinhas é calculado em fitBoards()
       const isCompact = cfg.boards > 1;
-      const fontSizeClass =
-        cfg.boards === 1
-          ? "text-xl font-extrabold"
-          : cfg.boards === 2 || cfg.boards === 4
-            ? "text-xs font-bold"
-            : "text-[11px] font-bold";
+      container.className = "m-auto grid";
+      container.style.gridTemplateColumns = `repeat(${cfg.cols}, max-content)`;
+      container.style.gap = isCompact ? "6px" : "0";
 
       for (let b = 0; b < cfg.boards; b++) {
         const wrapper = document.createElement("div");
         wrapper.id = `board-wrap-${b}`;
         wrapper.className = isCompact
           ? "p-1.5 rounded-xl bg-[#F8F7F4] border border-[#D6D1C7] transition-colors"
-          : "w-full p-2.5 rounded-2xl bg-[#F8F7F4] border border-[#D6D1C7] shadow-sm";
+          : "p-2.5 rounded-2xl bg-[#F8F7F4] border border-[#D6D1C7] shadow-sm";
+
+        // Trio: 2 tabuleiros em cima e o 3º centralizado embaixo
+        if (cfg.boards === 3 && b === 2) {
+          wrapper.style.gridColumn = "1 / span 2";
+          wrapper.style.justifySelf = "center";
+        }
 
         if (isCompact) {
           const header = document.createElement("div");
-          header.className = "flex items-center justify-between mb-1 px-0.5";
+          header.className = "flex items-center justify-between px-0.5";
+          header.style.height = "14px";
+          header.style.marginBottom = "3px";
           header.innerHTML = `
             <span class="text-[11px] font-bold text-[#64748B] leading-none">#${b + 1}</span>
             <div class="flex items-center gap-1">
               <span id="badge-${b}" class="text-[11px] leading-none opacity-0 transition-opacity">✅</span>
-              <button type="button" data-zoom="${b}" title="Ampliar tabuleiro" class="text-[11px] leading-none text-[#64748B] hover:text-[#1E293B] px-1">🔍</button>
+              <button type="button" data-zoom="${b}" title="Ampliar tabuleiro" class="text-[11px] leading-none text-[#64748B] px-1">🔍</button>
             </div>
           `;
           header.querySelector(`[data-zoom="${b}"]`).addEventListener("click", (e) => {
@@ -545,23 +538,28 @@
         }
 
         const boardEl = document.createElement("div");
-        boardEl.className = isCompact ? "grid gap-[3px]" : "grid gap-1.5";
+        boardEl.style.display = "grid";
+        boardEl.style.gap = "var(--g)";
 
         for (let r = 0; r < cfg.attempts; r++) {
           const rowEl = document.createElement("div");
           rowEl.id = `b${b}-row-${r}`;
-          rowEl.className = isCompact ? "grid grid-cols-5 gap-[3px]" : "grid grid-cols-5 gap-1.5";
+          rowEl.style.display = "grid";
+          rowEl.style.gridTemplateColumns = "repeat(5, var(--tw))";
+          rowEl.style.gap = "var(--g)";
           for (let c = 0; c < 5; c++) {
             const tile = document.createElement("div");
             tile.id = `b${b}-tile-${r}-${c}`;
-            const shapeClass = isCompact
-              ? "aspect-square w-full rounded-[6px] border"
-              : "aspect-square w-full rounded-xl border-2";
-            tile.className = `${shapeClass} ${fontSizeClass} tile-empty flex items-center justify-center tracking-wider transition-colors cursor-pointer`;
+            const shapeClass = isCompact ? "rounded-[6px] border" : "rounded-xl border-2";
+            tile.className = `${shapeClass} font-bold tile-empty flex items-center justify-center transition-colors cursor-pointer`;
+            tile.style.width = "var(--tw)";
+            tile.style.height = "var(--th)";
+            tile.style.fontSize = "var(--fs)";
 
-            // Tocar em qualquer célula da linha atual seleciona a coluna na hora, sem abrir nenhuma tela!
-            tile.addEventListener("click", () => {
+            // Tocar em qualquer célula da linha atual seleciona aquela posição na hora (sem abrir tela)
+            tile.addEventListener("pointerdown", (e) => {
               if (!gameOver && !solved[b] && r === currentRow) {
+                e.preventDefault();
                 currentCol = c;
                 updateCurrentRowVisuals();
                 playTone(360, 0.03);
@@ -576,7 +574,49 @@
         wrapper.appendChild(boardEl);
         container.appendChild(wrapper);
       }
+
+      fitBoards();
     }
+
+    // Calcula o tamanho das caixinhas para caber tudo na tela, com o mesmo padrão visual em todos os modos
+    function fitBoards() {
+      const cfg = MODES[currentMode];
+      const area = document.getElementById("boards-area");
+      const container = document.getElementById("boards-container");
+      const postGame = document.getElementById("post-game");
+      if (!area || !container) return;
+
+      const isCompact = cfg.boards > 1;
+      const W = area.clientWidth - 2;
+      let H = area.clientHeight - 6;
+      if (!postGame.classList.contains("hidden")) H -= postGame.offsetHeight + 8;
+
+      const g = cfg.boards >= 6 ? 2 : isCompact ? 3 : 6;              // espaço entre caixinhas
+      const pad = isCompact ? 7 : 12;            // padding + borda do cartão
+      const headerH = isCompact ? 17 : 0;        // "#1 ✅ 🔍"
+      const boardGap = isCompact ? 6 : 0;        // espaço entre tabuleiros
+      const C = cfg.cols, R = cfg.rows, A = cfg.attempts;
+
+      // Largura máxima da caixinha pela largura da tela
+      let tw = Math.floor((W - (C - 1) * boardGap - C * 2 * pad - C * 4 * g) / (5 * C));
+      tw = Math.min(tw, isCompact ? 42 : 58);
+
+      // Altura máxima da caixinha pela altura disponível
+      let th = Math.floor((H - (R - 1) * boardGap - R * (2 * pad + headerH) - R * (A - 1) * g) / (R * A));
+      th = Math.min(th, tw);
+
+      // Mantém proporção agradável: a caixinha pode achatar até 65% da largura, não mais
+      if (th < tw * 0.65) tw = Math.floor(th / 0.65);
+      th = Math.max(th, 12);
+      tw = Math.max(tw, 12);
+
+      container.style.setProperty("--tw", tw + "px");
+      container.style.setProperty("--th", th + "px");
+      container.style.setProperty("--g", g + "px");
+      container.style.setProperty("--fs", Math.max(9, Math.round(Math.min(tw, th) * (isCompact ? 0.62 : 0.5))) + "px");
+    }
+
+    window.addEventListener("resize", fitBoards);
 
     function updateCurrentRowVisuals() {
       if (gameOver) return;
@@ -633,6 +673,8 @@
               const quad = document.createElement("div");
               quad.dataset.board = b;
               quad.className = "quad-empty transition-colors";
+              // No Trio o 3º tabuleiro fica embaixo ocupando a largura toda (espelha a tela)
+              if (cfg.boards === 3 && b === 2) quad.style.gridColumn = "1 / span 2";
               bgGrid.appendChild(quad);
             }
             btn.appendChild(bgGrid);
@@ -643,7 +685,7 @@
           label.className = "relative z-10 leading-none";
           btn.appendChild(label);
 
-          btn.addEventListener("click", () => handleInput(key));
+          btn.addEventListener("pointerdown", (e) => { e.preventDefault(); handleInput(key); });
           rowEl.appendChild(btn);
         });
         kb.appendChild(rowEl);
@@ -794,6 +836,7 @@
           playWinChime();
           showToast(`Parabéns! Você venceu o ${cfg.label}!`, 2600);
           document.getElementById("post-game").classList.remove("hidden");
+          fitBoards();
         } else if (rowToReveal === cfg.attempts - 1) {
           gameOver = true;
           stats.played++;
@@ -802,6 +845,7 @@
           const missed = secrets.filter((_, i) => !solved[i]).join(", ");
           showToast(`Faltaram: ${missed}`, 4200);
           document.getElementById("post-game").classList.remove("hidden");
+          fitBoards();
         } else {
           currentRow++;
           currentCol = 0;
