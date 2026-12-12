@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF7F2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Palavrinha — Solo, Dueto, Trio, Quarteto e Hexa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #FAF7F2;
+      --card: #FFFFFF;
+      --foreground: #1E293B;
+      --muted-foreground: #64748B;
+      --border: #E5E0D8;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.92); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    @keyframes flipReveal {
+      0% { transform: rotateX(0deg); }
+      45% { transform: rotateX(90deg); }
+      55% { transform: rotateX(90deg); }
+      100% { transform: rotateX(0deg); }
+    }
+
+    @keyframes bounceWin {
+      0%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-6px); }
+      70% { transform: translateY(-2px); }
+    }
+
+    .animate-pop { animation: pop 0.14s ease-out; }
+    .animate-shake { animation: shake 0.35s ease-in-out; }
+    .animate-flip { animation: flipReveal 0.42s ease-in-out forwards; }
+    .animate-win { animation: bounceWin 0.5s ease-in-out; }
+
+    /* Paleta pastel relaxante para os blocos */
+    .tile-empty {
+      background-color: var(--card);
+      border-color: var(--border);
+      color: var(--foreground);
+    }
+    .tile-active {
+      background-color: var(--card);
+      border-color: #94A3B8;
+      color: var(--foreground);
+    }
+    .tile-correct {
+      background-color: #A7F3D0;
+      border-color: #6EE7B7;
+      color: #064E3B;
+    }
+    .tile-present {
+      background-color: #FDE68A;
+      border-color: #FCD34D;
+      color: #78350F;
+    }
+    .tile-absent {
+      background-color: #E2E8F0;
+      border-color: #CBD5E1;
+      color: #475569;
+    }
+
+    /* Teclas do teclado virtual */
+    .key-default {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      color: var(--foreground);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.06);
+    }
+    .key-correct {
+      background-color: #A7F3D0;
+      border: 1px solid #6EE7B7;
+      color: #064E3B;
+    }
+    .key-present {
+      background-color: #FDE68A;
+      border: 1px solid #FCD34D;
+      color: #78350F;
+    }
+    .key-absent {
+      background-color: #E2E8F0;
+      border: 1px solid #CBD5E1;
+      color: #64748B;
+      opacity: 0.72;
+    }
+
+    /* Segmentos de cor no teclado multi-tabuleiro */
+    .seg-empty { background-color: transparent; }
+    .seg-correct { background-color: #34D399; }
+    .seg-present { background-color: #FBBF24; }
+    .seg-absent { background-color: #CBD5E1; }
+  </style>
+</head>
+<body class="antialiased m-0 p-0">
+  <div class="max-w-lg mx-auto h-[100dvh] flex flex-col justify-between px-2.5 py-2.5 gap-1.5 overflow-hidden">
+    <!-- Cabeçalho -->
+    <header class="shrink-0 space-y-2">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-2">
+        <div class="flex items-center gap-1.5">
+          <button id="btn-help" title="Como jogar" class="w-8 h-8 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-xs font-semibold hover:opacity-80 active:scale-95 transition">
+            ?
+          </button>
+          <button id="btn-sound" title="Alternar som" class="w-8 h-8 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-xs hover:opacity-80 active:scale-95 transition">
+            🔊
+          </button>
+        </div>
+
+        <div class="text-center">
+          <h1 class="text-base font-bold tracking-wide leading-tight">Palavrinha</h1>
+          <p id="mode-subtitle" class="text-xs text-[var(--muted-foreground)]">Solo • 6 tentativas</p>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="btn-hint" title="Usar dica (1 por partida)" class="h-8 px-2.5 rounded-xl bg-[#EDE9FE] text-[#5B21B6] border border-[#DDD6FE] text-xs font-semibold hover:opacity-90 active:scale-95 transition">
+            💡 Dica
+          </button>
+          <button id="btn-stats" title="Estatísticas" class="w-8 h-8 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-xs hover:opacity-80 active:scale-95 transition">
+            📊
+          </button>
+        </div>
+      </div>
+
+      <!-- Seletor de Modos -->
+      <nav id="mode-selector" class="flex items-center justify-center gap-1 overflow-x-auto pb-0.5">
+        <button data-mode="solo" class="mode-btn px-2.5 py-1 rounded-full text-xs font-semibold border transition">Solo</button>
+        <button data-mode="dueto" class="mode-btn px-2.5 py-1 rounded-full text-xs font-semibold border transition">Dueto</button>
+        <button data-mode="trio" class="mode-btn px-2.5 py-1 rounded-full text-xs font-semibold border transition">Trio</button>
+        <button data-mode="quarteto" class="mode-btn px-2.5 py-1 rounded-full text-xs font-semibold border transition">Quarteto</button>
+        <button data-mode="hexa" class="mode-btn px-2.5 py-1 rounded-full text-xs font-semibold border transition">Hexa</button>
+      </nav>
+
+      <!-- Barra de atalho rápida para modos múltiplos -->
+      <div id="board-pills" class="hidden items-center justify-center gap-1.5 pt-0.5"></div>
+    </header>
+
+    <!-- Mensagem flutuante (Toast) -->
+    <div class="shrink-0 h-6 flex items-center justify-center">
+      <div id="toast" class="opacity-0 transition-opacity duration-200 px-3 py-0.5 rounded-full text-xs font-medium bg-[#1E293B] text-white shadow-sm pointer-events-none">
+        Mensagem
+      </div>
+    </div>
+
+    <!-- Área dos Tabuleiros -->
+    <main id="boards-scroll" class="flex-1 min-h-0 overflow-y-auto flex flex-col items-center justify-start py-1">
+      <div id="boards-container" class="w-full"></div>
+
+      <!-- Barra pós-jogo -->
+      <div id="post-game" class="hidden mt-3 mb-2 flex items-center justify-center">
+        <button id="btn-new-game" class="px-5 py-2.5 rounded-2xl bg-[#A7F3D0] text-[#064E3B] border border-[#6EE7B7] text-xs sm:text-sm font-semibold shadow-sm hover:opacity-90 active:scale-95 transition">
+          Jogar próxima partida ✨
+        </button>
+      </div>
+    </main>
+
+    <!-- Teclado Virtual -->
+    <footer class="shrink-0 w-full pt-1 pb-1">
+      <div id="keyboard" class="flex flex-col gap-1.5 select-none"></div>
+    </footer>
+  </div>
+
+  <!-- Modal: Como Jogar -->
+  <div id="modal-help" class="fixed inset-0 bg-black/40 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-sm w-full p-5 space-y-3.5 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold">Como jogar</h2>
+        <button data-close="modal-help" class="w-8 h-8 rounded-lg hover:bg-[var(--background)] text-sm">✕</button>
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+        Escolha o modo no topo (<strong>Solo, Dueto, Trio, Quarteto ou Hexa</strong>). Cada palavra enviada vale para <strong>todos os tabuleiros ao mesmo tempo</strong>!
+      </p>
+      <div class="space-y-2 text-xs">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg tile-correct border-2 flex items-center justify-center font-bold text-xs shrink-0">P</div>
+          <span class="text-[var(--muted-foreground)]">Letra na <strong>posição certa</strong>.</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg tile-present border-2 flex items-center justify-center font-bold text-xs shrink-0">A</div>
+          <span class="text-[var(--muted-foreground)]">Letra existe em <strong>outra posição</strong>.</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg tile-absent border-2 flex items-center justify-center font-bold text-xs shrink-0">Z</div>
+          <span class="text-[var(--muted-foreground)]">Letra <strong>não existe</strong> na palavra.</span>
+        </div>
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)] leading-relaxed">
+        Nos modos múltiplos, as <strong>barrinhas coloridas embaixo de cada tecla</strong> mostram o status da letra em cada tabuleiro.
+      </p>
+    </div>
+  </div>
+
+  <!-- Modal: Estatísticas -->
+  <div id="modal-stats" class="fixed inset-0 bg-black/40 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold">Suas Estatísticas</h2>
+        <button data-close="modal-stats" class="w-8 h-8 rounded-lg hover:bg-[var(--background)] text-sm">✕</button>
+      </div>
+      <div class="grid grid-cols-4 gap-2 text-center">
+        <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div id="stat-played" class="text-lg font-bold">0</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Jogos</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div id="stat-winrate" class="text-lg font-bold">0%</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Vitórias</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div id="stat-streak" class="text-lg font-bold">0</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Sequência</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div id="stat-best" class="text-lg font-bold">0</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Recorde</div>
+        </div>
+      </div>
+      <button id="btn-reset-stats" class="w-full py-2 rounded-xl border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:opacity-80 transition">
+        Zerar estatísticas
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const MODES = {
+      solo:     { label: "Solo",     boards: 1, attempts: 6 },
+      dueto:    { label: "Dueto",    boards: 2, attempts: 7 },
+      trio:     { label: "Trio",     boards: 3, attempts: 8 },
+      quarteto: { label: "Quarteto", boards: 4, attempts: 9 },
+      hexa:     { label: "Hexa",     boards: 6, attempts: 11 }
+    };
+
+    const SECRET_WORDS = [
+      "TERMO", "LIVRO", "PRAIA", "NUVEM", "SONHO", "FLORE", "PEDRA", "VENTO",
+      "NOITE", "CLARO", "CALMA", "BRISA", "DOCES", "SORRI", "TEMPO", "FOLHA",
+      "CHUVA", "VERDE", "CORAL", "MUNDO", "PORTA", "CASAL", "AMIGO", "FESTA",
+      "CARTA", "PENSE", "LUZES", "RITMO", "CANTO", "SALTO", "FELIZ", "SABOR",
+      "TRIGO", "AROMA", "CHAVE", "DADOS", "ETAPA", "FORCA", "GRATO", "HONRA",
+      "IDEIA", "JOVEM", "LAPIS", "MAGIA", "NOBRE", "OLHAR", "PLANO", "QUASE",
+      "REGRA", "SENHA", "TARDE", "UNIAO", "VALOR", "ZEBRA", "PRATO", "TIGRE",
+      "NAVIO", "BARCO", "LINHA", "PONTE", "TORRE", "CAMPO", "MONTE", "SERRA",
+      "PRAZO", "TEXTO", "AUDIO", "VIDEO", "JOGOS", "NIVEL", "BONUS", "FAZER"
+    ];
+
+    const EXTRA_VALID = [
+      "ABRIR", "ACASO", "ACIMA", "AGORA", "AINDA", "ALUNO", "AMBAS", "ANDAR",
+      "ANTES", "AREIA", "ARTES", "ASSIM", "ATRAS", "AULAS", "AUTOR", "AVIAO",
+      "BAIXO", "BALAO", "BANCO", "BANDA", "BARRA", "BEBER", "BEIJO", "BELOS",
+      "BICHO", "BLOCO", "BOLSA", "BOMBA", "BORDA", "BRACO", "BREVE", "BRUXA",
+      "BUSCA", "CABRA", "CACAU", "CAIXA", "CALOR", "CAMAS", "CANAL", "CARRO",
+      "CASAS", "CAUSA", "CEDER", "CERCA", "CERTO", "CESTA", "CHEFE", "CHEIO",
+      "CINCO", "CINZA", "COBRA", "COISA", "COMER", "CONTA", "CORPO", "CORTE",
+      "COSTA", "COURO", "CRISE", "CULPA", "CURTO", "DANCA", "DEDOS", "DEIXA",
+      "DENTE", "DESDE", "DEVER", "DICAS", "DISCO", "DIZER", "DOBRO", "DRAMA",
+      "DUPLA", "DUROU", "ELITE", "ENTAO", "ENTRE", "ENVIO", "ERRAR", "ESTAR",
+      "EXATO", "FALAR", "FALHA", "FALTA", "FASES", "FEIRA", "FERRO", "FICAR",
+      "FILHA", "FILHO", "FILME", "FINAL", "FIRME", "FLORA", "FOCAR", "FOGOS",
+      "FONTE", "FORMA", "FORTE", "FRACO", "FRASE", "FREIO", "FRUTA", "FUGIR",
+      "FUNDO", "GANHO", "GARFO", "GASTO", "GELAR", "GENTE", "GERAL", "GIRAR",
+      "GLOBO", "GOLPE", "GOSTO", "GRADE", "GRAMA", "GRAVE", "GRUPO", "GUIA",
+      "HAVER", "HORAS", "HOTEL", "HUMOR", "IDADE", "IGUAL", "ILHAS", "INDIO",
+      "IRMAO", "JANTA", "JARDIM", "JOGAR", "JUIZO", "JUNHO", "JULHO", "JUNTO",
+      "LADOS", "LAGOA", "LANCA", "LARGO", "LATIM", "LAVAR", "LAZER", "LEGAL",
+      "LEITE", "LENTO", "LENDA", "LEVAR", "LIMAO", "LIMPO", "LINDO", "LISTA",
+      "LIVRE", "LOCAL", "LONGE", "LOTAR", "LOUCO", "LUGAR", "LUTAR", "MACIO",
+      "MAIOR", "MALAS", "MAMAE", "MANDA", "MANGA", "MANHA", "MANSO", "MAPAS",
+      "MARCA", "MARCO", "MASSA", "MATAR", "MEDIR", "MEIAS", "MEIGO", "MELAO",
+      "MENOR", "MENOS", "MENTE", "MESAS", "MESMO", "METAL", "METRO", "MIDIA",
+      "MILHO", "MINHA", "MIOLO", "MIRAR", "MISSA", "MODAS", "MOEDA", "MOLHO",
+      "MORAR", "MORRO", "MORTE", "MOSCA", "MOTOR", "MOVER", "MUITO", "MURAL",
+      "MUSEU", "MUSGO", "NACAO", "NADAR", "NARIZ", "NATAL", "NEGAR", "NERVO",
+      "NEVES", "NINHO", "NORTE", "NOSSO", "NOTAR", "NOVOS", "NUNCA", "OBRAS",
+      "OBVIO", "OESTE", "OLHOS", "OMBRO", "ONDAS", "ONTEM", "OPCAO", "ORDEM",
+      "ORGAO", "OSSOS", "OTIMO", "OURO", "OUTRO", "OUVIR", "PADRE", "PAGAR",
+      "PALCO", "PALHA", "PALMA", "PANOS", "PAPAI", "PAPEL", "PARAR", "PARDO",
+      "PARTE", "PASSO", "PASTA", "PATAS", "PATIO", "PAUSA", "PAVAO", "PECAS",
+      "PEDIR", "PEGAR", "PEITO", "PEIXE", "PELOS", "PENAL", "PENAS", "PERDA",
+      "PERTO", "PESAR", "PESCA", "PIADA", "PIANO", "PICAR", "PILHA", "PINGO",
+      "PINTO", "PISTA", "PLACA", "PLENA", "PLENO", "POBRE", "PODER", "POEMA",
+      "POETA", "POLAR", "POLPA", "POMAR", "PONTO", "PORCO", "POREM", "PORTO",
+      "POSSE", "POSTE", "POUCO", "PRACA", "PRATA", "PRECO", "PREGO", "PRESA",
+      "PRESO", "PRETO", "PRIMA", "PRIMO", "PROSA", "PROVA", "PUDER", "PULAR",
+      "PULSO", "PUNHO", "PURO", "QUAIS", "QUEDA", "QUERO", "QUILO", "QUINA",
+      "RADIO", "RAIVA", "RAMOS", "RAPAZ", "RAZAO", "REAIS", "RECEM", "REDES",
+      "REGAR", "REINO", "REMAR", "RENDA", "RESTO", "REZAR", "RICOS", "RISCO",
+      "ROCHA", "RODAR", "ROLAR", "ROMBO", "ROSAS", "ROSTO", "ROUPA", "RUAS",
+      "RUIDO", "RUINS", "RURAL", "SABER", "SACAR", "SAIDA", "SALAS", "SALDO",
+      "SALSA", "SALVO", "SAMBA", "SANTO", "SAPOS", "SAUDE", "SECAR", "SEDAS",
+      "SEGUE", "SEIOS", "SEITA", "SELVA", "SENDO", "SENSO", "SERIA", "SERIO",
+      "SERVE", "SETOR", "SEXTA", "SEXTO", "SIGLA", "SINAL", "SINTO", "SITIO",
+      "SOBRA", "SOBRE", "SOCIO", "SOFRE", "SOLAR", "SOLOS", "SOLTA", "SOLTO",
+      "SOMAR", "SOMOS", "SOPRO", "SORTE", "SUAVE", "SUBIR", "SUCOS", "SUJOS",
+      "SUMIR", "SUPER", "SURDO", "SURGE", "SUSTO", "TABUA", "TACOS", "TALCO",
+      "TAMPA", "TANGO", "TANTO", "TAPAR", "TAXAS", "TECLA", "TELAS", "TELHA",
+      "TEMAS", "TEMER", "TENIS", "TENSO", "TENTA", "TERCA", "TERCO", "TERRA",
+      "TESTE", "TINTA", "TINTO", "TIPOS", "TIRAR", "TITIO", "TOCAR", "TODOS",
+      "TOMAR", "TONTO", "TOQUE", "TORNA", "TORTA", "TORTO", "TOSSE", "TOTAL",
+      "TRAJE", "TRAMA", "TRECO", "TREINO", "TREZE", "TRIBO", "TROCA", "TRONO",
+      "TROPA", "TURMA", "TURNO", "UNICA", "UNICO", "UNIR", "USADA", "USADO",
+      "USINA", "UTEIS", "VACAS", "VAGAR", "VALER", "VALSA", "VAMOS", "VAPOR",
+      "VARAL", "VASOS", "VAZIO", "VEIAS", "VELAS", "VELHA", "VELHO", "VENDA",
+      "VENHO", "VERAO", "VERBO", "VERSO", "VESTE", "VEZES", "VIAJA", "VIDAS",
+      "VIDRO", "VIGOR", "VILAO", "VINDA", "VINDO", "VINHO", "VINTE", "VIRAR",
+      "VISAO", "VISTA", "VISTO", "VITAL", "VIVER", "VIVOS", "VOAR", "VOCES",
+      "VOLTA", "VOTAR", "VOTOS", "VULTO", "XAMPU", "ZELAR", "ZERAR", "ZINCO",
+      "ZONAS", "ZUNIR"
+    ].filter(w => w.length === 5);
+
+    const VALID_WORDS = new Set([...SECRET_WORDS, ...EXTRA_VALID]);
+
+    const KEYBOARD_ROWS = [
+      ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+      ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
+      ["ENTER", "Z", "X", "C", "V", "B", "N", "M", "⌫"]
+    ];
+
+    let currentMode = "solo";
+    let secrets = [];
+    let solved = [];
+    let currentRow = 0;
+    let currentCol = 0;
+    let currentGuess = ["", "", "", "", ""];
+    let gameOver = false;
+    let hintUsed = false;
+    let soundEnabled = true;
+    let keyStates = [];
+
+    const STATS_KEY = "palavrinha_stats_v1";
+    let stats = loadStats();
+
+    function loadStats() {
+      try {
+        const raw = localStorage.getItem(STATS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { played: 0, wins: 0, streak: 0, best: 0 };
+    }
+
+    function saveStats() {
+      try {
+        localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+      } catch (_) {}
+    }
+
+    let audioCtx = null;
+    function playTone(freq, duration = 0.07, type = "sine", vol = 0.05) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function playWinChime() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.16, "triangle", 0.06), i * 85);
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg, ms = 1900) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("opacity-0");
+      el.classList.add("opacity-100");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove("opacity-100");
+        el.classList.add("opacity-0");
+      }, ms);
+    }
+
+    function pickDistinctSecrets(count) {
+      const pool = [...SECRET_WORDS];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, count);
+    }
+
+    function updateModeButtons() {
+      document.querySelectorAll(".mode-btn").forEach((btn) => {
+        const active = btn.dataset.mode === currentMode;
+        btn.className = active
+          ? "mode-btn px-2.5 py-1 rounded-full text-xs font-semibold border bg-[#A7F3D0] text-[#064E3B] border-[#6EE7B7] shadow-sm transition"
+          : "mode-btn px-2.5 py-1 rounded-full text-xs font-semibold border bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:opacity-80 transition";
+      });
+      const cfg = MODES[currentMode];
+      document.getElementById("mode-subtitle").textContent = `${cfg.label} • ${cfg.attempts} tentativas`;
+    }
+
+    function renderBoardPills() {
+      const cfg = MODES[currentMode];
+      const pillsEl = document.getElementById("board-pills");
+      if (cfg.boards <= 1) {
+        pillsEl.classList.add("hidden");
+        pillsEl.classList.remove("flex");
+        pillsEl.innerHTML = "";
+        return;
+      }
+      pillsEl.classList.remove("hidden");
+      pillsEl.classList.add("flex");
+      pillsEl.innerHTML = "";
+      for (let b = 0; b < cfg.boards; b++) {
+        const pill = document.createElement("button");
+        pill.id = `pill-${b}`;
+        pill.className = solved[b]
+          ? "px-2 py-0.5 rounded-full text-xs font-semibold bg-[#A7F3D0] text-[#064E3B] border border-[#6EE7B7]"
+          : "px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)]";
+        pill.textContent = solved[b] ? `#${b + 1} ✅` : `#${b + 1}`;
+        pill.addEventListener("click", () => {
+          const target = document.getElementById(`board-wrap-${b}`);
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+        pillsEl.appendChild(pill);
+      }
+    }
+
+    function initGame(mode = currentMode) {
+      currentMode = mode;
+      const cfg = MODES[currentMode];
+      secrets = pickDistinctSecrets(cfg.boards);
+      solved = Array(cfg.boards).fill(false);
+      keyStates = Array.from({ length: cfg.boards }, () => ({}));
+      currentRow = 0;
+      currentCol = 0;
+      currentGuess = ["", "", "", "", ""];
+      gameOver = false;
+      hintUsed = false;
+
+      document.getElementById("post-game").classList.add("hidden");
+      const hintBtn = document.getElementById("btn-hint");
+      hintBtn.disabled = false;
+      hintBtn.classList.remove("opacity-40");
+
+      updateModeButtons();
+      renderBoardPills();
+      renderBoards();
+      renderKeyboard();
+      document.getElementById("boards-scroll").scrollTop = 0;
+    }
+
+    function renderBoards() {
+      const cfg = MODES[currentMode];
+      const container = document.getElementById("boards-container");
+      container.innerHTML = "";
+
+      if (cfg.boards === 1) {
+        container.className = "w-full max-w-[300px] mx-auto";
+      } else {
+        container.className = "w-full grid grid-cols-2 gap-2.5";
+      }
+
+      const isCompact = cfg.boards > 1;
+      const isExtraCompact = cfg.boards >= 4;
+
+      for (let b = 0; b < cfg.boards; b++) {
+        const wrapper = document.createElement("div");
+        wrapper.id = `board-wrap-${b}`;
+        wrapper.className = isCompact
+          ? "p-2 rounded-2xl bg-[var(--card)]/70 border border-[var(--border)] transition-colors"
+          : "w-full";
+
+        if (isCompact) {
+          const header = document.createElement("div");
+          header.className = "flex items-center justify-between mb-1.5 px-0.5";
+          header.innerHTML = `
+            <span class="text-xs font-semibold text-[var(--muted-foreground)]">#${b + 1}</span>
+            <span id="badge-${b}" class="text-xs opacity-0 transition-opacity">✅</span>
+          `;
+          wrapper.appendChild(header);
+        }
+
+        const boardEl = document.createElement("div");
+        boardEl.className = "grid gap-1";
+
+        for (let r = 0; r < cfg.attempts; r++) {
+          const rowEl = document.createElement("div");
+          rowEl.id = `b${b}-row-${r}`;
+          rowEl.className = "grid grid-cols-5 gap-1";
+          for (let c = 0; c < 5; c++) {
+            const tile = document.createElement("div");
+            tile.id = `b${b}-tile-${r}-${c}`;
+            const sizeClass = !isCompact
+              ? "aspect-square rounded-2xl border-2 text-xl"
+              : isExtraCompact
+                ? "h-7 rounded-lg border text-xs"
+                : "h-8 rounded-xl border text-sm";
+            tile.className = `${sizeClass} tile-empty flex items-center justify-center font-bold tracking-wider transition-colors`;
+            rowEl.appendChild(tile);
+          }
+          boardEl.appendChild(rowEl);
+        }
+
+        wrapper.appendChild(boardEl);
+        container.appendChild(wrapper);
+      }
+    }
+
+    function renderKeyboard() {
+      const kb = document.getElementById("keyboard");
+      kb.innerHTML = "";
+      const numBoards = MODES[currentMode].boards;
+
+      KEYBOARD_ROWS.forEach((row) => {
+        const rowEl = document.createElement("div");
+        rowEl.className = "flex justify-center gap-1";
+        row.forEach((key) => {
+          const btn = document.createElement("button");
+          btn.dataset.key = key;
+          const isWide = key === "ENTER" || key === "⌫";
+          btn.className = `${
+            isWide ? "px-2.5 text-xs" : "flex-1 max-w-[38px] text-sm"
+          } h-11 rounded-xl font-semibold flex flex-col items-center justify-center active:scale-95 transition relative overflow-hidden key-default`;
+
+          const label = document.createElement("span");
+          label.textContent = key === "ENTER" ? "ENVIAR" : key;
+          label.className = "leading-none";
+          btn.appendChild(label);
+
+          if (!isWide && numBoards > 1) {
+            const bar = document.createElement("div");
+            bar.className = "key-bars grid gap-0.5 w-4/5 mt-1";
+            bar.style.gridTemplateColumns = `repeat(${numBoards}, minmax(0, 1fr))`;
+            for (let b = 0; b < numBoards; b++) {
+              const seg = document.createElement("span");
+              seg.dataset.board = b;
+              seg.className = "h-1 rounded-full seg-empty";
+              bar.appendChild(seg);
+            }
+            btn.appendChild(bar);
+          }
+
+          btn.addEventListener("click", () => handleInput(key));
+          rowEl.appendChild(btn);
+        });
+        kb.appendChild(rowEl);
+      });
+    }
+
+    function updateKeyboardColors() {
+      const numBoards = MODES[currentMode].boards;
+      document.querySelectorAll("#keyboard button").forEach((btn) => {
+        const k = btn.dataset.key;
+        if (k === "ENTER" || k === "⌫") return;
+
+        if (numBoards === 1) {
+          const st = keyStates[0][k];
+          btn.classList.remove("key-default", "key-correct", "key-present", "key-absent");
+          btn.classList.add(st ? `key-${st}` : "key-default");
+        } else {
+          const segs = btn.querySelectorAll("[data-board]");
+          let allAbsent = true;
+          let anyTested = false;
+          segs.forEach((seg) => {
+            const b = Number(seg.dataset.board);
+            const st = keyStates[b][k];
+            seg.classList.remove("seg-empty", "seg-correct", "seg-present", "seg-absent");
+            seg.classList.add(st ? `seg-${st}` : "seg-empty");
+            if (st) anyTested = true;
+            if (st !== "absent") allAbsent = false;
+          });
+          btn.classList.toggle("opacity-55", anyTested && allAbsent);
+        }
+      });
+    }
+
+    function handleInput(key) {
+      if (gameOver) return;
+      const numBoards = MODES[currentMode].boards;
+
+      if (key === "⌫" || key === "BACKSPACE") {
+        if (currentCol > 0) {
+          currentCol--;
+          currentGuess[currentCol] = "";
+          for (let b = 0; b < numBoards; b++) {
+            if (solved[b]) continue;
+            const tile = document.getElementById(`b${b}-tile-${currentRow}-${currentCol}`);
+            tile.textContent = "";
+            tile.classList.remove("tile-active", "animate-pop");
+            tile.classList.add("tile-empty");
+          }
+          playTone(280, 0.05);
+        }
+        return;
+      }
+
+      if (key === "ENTER") {
+        submitGuess();
+        return;
+      }
+
+      if (/^[A-Z]$/.test(key) && currentCol < 5) {
+        currentGuess[currentCol] = key;
+        for (let b = 0; b < numBoards; b++) {
+          if (solved[b]) continue;
+          const tile = document.getElementById(`b${b}-tile-${currentRow}-${currentCol}`);
+          tile.textContent = key;
+          tile.classList.remove("tile-empty");
+          tile.classList.add("tile-active", "animate-pop");
+        }
+        currentCol++;
+        playTone(420 + currentCol * 25, 0.05);
+      }
+    }
+
+    function submitGuess() {
+      const cfg = MODES[currentMode];
+      if (currentCol < 5) {
+        shakeActiveRows();
+        showToast("Faltam letras!");
+        playTone(180, 0.12, "sawtooth", 0.03);
+        return;
+      }
+
+      const guess = currentGuess.join("");
+      if (!VALID_WORDS.has(guess)) {
+        shakeActiveRows();
+        showToast("Palavra não encontrada");
+        playTone(180, 0.12, "sawtooth", 0.03);
+        return;
+      }
+
+      const rowToReveal = currentRow;
+      const priority = { correct: 3, present: 2, absent: 1 };
+
+      for (let b = 0; b < cfg.boards; b++) {
+        if (solved[b]) continue;
+        const evaluation = evaluateGuess(guess, secrets[b]);
+
+        evaluation.forEach((status, col) => {
+          const tile = document.getElementById(`b${b}-tile-${rowToReveal}-${col}`);
+          setTimeout(() => {
+            tile.classList.add("animate-flip");
+            setTimeout(() => {
+              tile.classList.remove("tile-active", "tile-empty");
+              tile.classList.add(`tile-${status}`);
+            }, 200);
+          }, col * 75);
+
+          const letter = guess[col];
+          if (!keyStates[b][letter] || priority[status] > priority[keyStates[b][letter]]) {
+            keyStates[b][letter] = status;
+          }
+        });
+
+        if (guess === secrets[b]) {
+          solved[b] = true;
+          setTimeout(() => {
+            const wrap = document.getElementById(`board-wrap-${b}`);
+            if (cfg.boards > 1 && wrap) {
+              wrap.classList.add("border-[#6EE7B7]");
+              const badge = document.getElementById(`badge-${b}`);
+              if (badge) badge.classList.remove("opacity-0");
+            }
+            renderBoardPills();
+            for (let c = 0; c < 5; c++) {
+              document.getElementById(`b${b}-tile-${rowToReveal}-${c}`).classList.add("animate-win");
+            }
+          }, 5 * 75 + 240);
+        }
+      }
+
+      const revealDuration = 5 * 75 + 260;
+      setTimeout(() => {
+        updateKeyboardColors();
+
+        const allSolved = solved.every(Boolean);
+        if (allSolved) {
+          gameOver = true;
+          stats.played++;
+          stats.wins++;
+          stats.streak++;
+          stats.best = Math.max(stats.best, stats.streak);
+          saveStats();
+          playWinChime();
+          showToast(`Parabéns! Você venceu o ${cfg.label}!`, 2600);
+          document.getElementById("post-game").classList.remove("hidden");
+        } else if (rowToReveal === cfg.attempts - 1) {
+          gameOver = true;
+          stats.played++;
+          stats.streak = 0;
+          saveStats();
+          const missed = secrets.filter((_, i) => !solved[i]).join(", ");
+          showToast(`Faltaram: ${missed}`, 4000);
+          document.getElementById("post-game").classList.remove("hidden");
+        } else {
+          currentRow++;
+          currentCol = 0;
+          currentGuess = ["", "", "", "", ""];
+        }
+      }, revealDuration);
+    }
+
+    function evaluateGuess(guess, target) {
+      const result = Array(5).fill("absent");
+      const targetChars = target.split("");
+      const used = Array(5).fill(false);
+
+      for (let i = 0; i < 5; i++) {
+        if (guess[i] === targetChars[i]) {
+          result[i] = "correct";
+          used[i] = true;
+        }
+      }
+      for (let i = 0; i < 5; i++) {
+        if (result[i] === "correct") continue;
+        const idx = targetChars.findIndex((ch, j) => ch === guess[i] && !used[j]);
+        if (idx !== -1) {
+          result[i] = "present";
+          used[idx] = true;
+        }
+      }
+      return result;
+    }
+
+    function shakeActiveRows() {
+      const numBoards = MODES[currentMode].boards;
+      for (let b = 0; b < numBoards; b++) {
+        if (solved[b]) continue;
+        const rowEl = document.getElementById(`b${b}-row-${currentRow}`);
+        rowEl.classList.remove("animate-shake");
+        void rowEl.offsetWidth;
+        rowEl.classList.add("animate-shake");
+      }
+    }
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.mode;
+        if (mode !== currentMode) {
+          initGame(mode);
+          showToast(`Modo ${MODES[mode].label} iniciado!`);
+        }
+      });
+    });
+
+    document.getElementById("btn-hint").addEventListener("click", () => {
+      if (gameOver || hintUsed) {
+        if (hintUsed) showToast("Dica já usada nesta partida");
+        return;
+      }
+      const openBoards = secrets.map((_, i) => i).filter(i => !solved[i]);
+      const b = openBoards[Math.floor(Math.random() * openBoards.length)];
+      const word = secrets[b];
+
+      const candidates = [];
+      for (let i = 0; i < 5; i++) {
+        if (keyStates[b][word[i]] !== "correct") candidates.push(i);
+      }
+      const pos = candidates.length
+        ? candidates[Math.floor(Math.random() * candidates.length)]
+        : Math.floor(Math.random() * 5);
+
+      hintUsed = true;
+      const btn = document.getElementById("btn-hint");
+      btn.disabled = true;
+      btn.classList.add("opacity-40");
+      playTone(660, 0.12, "sine", 0.05);
+      const prefix = secrets.length > 1 ? `Tabuleiro #${b + 1}: ` : "";
+      showToast(`${prefix}a ${pos + 1}ª letra é "${word[pos]}"`, 3000);
+    });
+
+    document.getElementById("btn-sound").addEventListener("click", (e) => {
+      soundEnabled = !soundEnabled;
+      e.currentTarget.textContent = soundEnabled ? "🔊" : "🔇";
+      if (soundEnabled) playTone(520, 0.06);
+    });
+
+    document.getElementById("btn-new-game").addEventListener("click", () => initGame(currentMode));
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    document.getElementById("btn-help").addEventListener("click", () => openModal("modal-help"));
+    document.getElementById("btn-stats").addEventListener("click", () => {
+      document.getElementById("stat-played").textContent = stats.played;
+      const wr = stats.played ? Math.round((stats.wins / stats.played) * 100) : 0;
+      document.getElementById("stat-winrate").textContent = `${wr}%`;
+      document.getElementById("stat-streak").textContent = stats.streak;
+      document.getElementById("stat-best").textContent = stats.best;
+      openModal("modal-stats");
+    });
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.close));
+    });
+
+    document.getElementById("btn-reset-stats").addEventListener("click", () => {
+      stats = { played: 0, wins: 0, streak: 0, best: 0 };
+      saveStats();
+      document.getElementById("stat-played").textContent = "0";
+      document.getElementById("stat-winrate").textContent = "0%";
+      document.getElementById("stat-streak").textContent = "0";
+      document.getElementById("stat-best").textContent = "0";
+      showToast("Estatísticas zeradas");
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === "Enter") handleInput("ENTER");
+      else if (e.key === "Backspace") handleInput("BACKSPACE");
+      else {
+        const clean = e.key
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toUpperCase();
+        if (/^[A-Z]$/.test(clean)) handleInput(clean);
+      }
+    });
+
+    initGame("solo");
+  </script>
+</body>
+</html>
