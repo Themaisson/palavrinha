@@ -22,6 +22,7 @@
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       box-sizing: border-box;
+      touch-action: manipulation;
     }
 
     html, body {
@@ -78,9 +79,9 @@
       color: var(--text-main);
     }
     .tile-cursor {
-      border-color: #10B981 !important;
-      box-shadow: inset 0 0 0 1.5px #10B981;
-      background-color: #F0FDF4 !important;
+      border-color: #059669 !important;
+      box-shadow: inset 0 0 0 2px #10B981;
+      background-color: #ECFDF5 !important;
     }
     .tile-active {
       background-color: #FFFFFF;
@@ -103,7 +104,7 @@
       color: #334155;
     }
 
-    /* Teclas e quadrantes com layout espelhado de cada modo */
+    /* Teclas do teclado */
     .key-default {
       background-color: #FFFFFF;
       border: 1px solid #CBD5E1;
@@ -112,9 +113,9 @@
     }
     .key-enter {
       background-color: #A7F3D0;
-      border: 1px solid #6EE7B7;
+      border: 1px solid #34D399;
       color: #064E3B;
-      box-shadow: 0 1px 0 rgba(6, 78, 59, 0.12);
+      box-shadow: 0 1px 0 rgba(6, 78, 59, 0.14);
     }
     .key-backspace {
       background-color: #F1F5F9;
@@ -136,17 +137,22 @@
       background-color: #CBD5E1;
       border: 1px solid #94A3B8;
       color: #475569;
-      opacity: 0.72;
     }
 
+    /* Quadrantes dentro da tecla espelhando os tabuleiros */
     .quad-empty { background-color: #FFFFFF; }
     .quad-correct { background-color: #A7F3D0; }
     .quad-present { background-color: #FDE68A; }
     .quad-absent { background-color: #CBD5E1; }
+
+    /* Espaço seguro acima da barra de gestos do celular */
+    .keyboard-safe-bottom {
+      padding-bottom: max(22px, env(safe-area-inset-bottom, 22px));
+    }
   </style>
 </head>
 <body class="antialiased">
-  <div class="max-w-lg mx-auto h-[100dvh] flex flex-col justify-between px-2 py-2 gap-1.5 overflow-hidden">
+  <div class="max-w-lg mx-auto h-[100dvh] flex flex-col justify-between px-2 pt-2 gap-1 overflow-hidden">
     <!-- Cabeçalho compacto -->
     <header class="shrink-0 space-y-1.5">
       <div class="flex items-center justify-between">
@@ -191,7 +197,7 @@
       </div>
     </div>
 
-    <!-- Área dos Tabuleiros (quadradinhos perfeitos com scroll suave se precisar em telas muito baixas) -->
+    <!-- Área dos Tabuleiros -->
     <main class="flex-1 min-h-0 overflow-y-auto flex flex-col items-center justify-center py-0.5">
       <div id="boards-container" class="w-full"></div>
 
@@ -206,13 +212,13 @@
       </div>
     </main>
 
-    <!-- Teclado Virtual (espelha o layout de cada modo e ENVIAR fica na direita) -->
-    <footer class="shrink-0 w-full pt-0.5">
-      <div id="keyboard" class="flex flex-col gap-1 select-none"></div>
+    <!-- Teclado Virtual com folga inferior para não conflitar com a barra do celular -->
+    <footer class="shrink-0 w-full pt-1 keyboard-safe-bottom">
+      <div id="keyboard" class="flex flex-col gap-1.5 select-none"></div>
     </footer>
   </div>
 
-  <!-- Modal: Zoom de tabuleiro -->
+  <!-- Modal: Zoom (aberto apenas ao tocar no ícone 🔍 do cabeçalho do tabuleiro) -->
   <div id="modal-zoom" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
     <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-2xl max-w-xs w-full p-4 space-y-3 shadow-xl">
       <div class="flex items-center justify-between">
@@ -248,7 +254,7 @@
         </div>
       </div>
       <p class="text-xs text-[#64748B] pt-2 border-t border-[#D6D1C7] leading-relaxed">
-        Cada tecla do teclado é dividida no mesmo formato dos tabuleiros (lado a lado no Dueto/Trio, 2×2 no Quarteto, 3×2 no Hexa) para você bater o olho e saber onde cada letra já foi testada.
+        Cada tecla do teclado é dividida nos mesmos quadrantes dos tabuleiros (lado a lado no Dueto/Trio, 2×2 no Quarteto, 3×2 no Hexa) para você saber onde cada letra existe.
       </p>
     </div>
   </div>
@@ -383,7 +389,7 @@
     let solved = [];
     let guessesHistory = [];
     let currentRow = 0;
-    let currentCol = 0; // célula atualmente selecionada (0..4)
+    let currentCol = 0;
     let currentGuess = ["", "", "", "", ""];
     let gameOver = false;
     let hintUsed = false;
@@ -493,28 +499,26 @@
       const container = document.getElementById("boards-container");
       container.innerHTML = "";
 
-      // Sempre quadradinhos perfeitos (aspect-square), sem nunca esticar!
+      // Mesma proporção elegante e compacta do Quarteto em todos os modos
       if (cfg.boards === 1) {
-        container.className = "w-full max-w-[290px] mx-auto";
+        container.className = "w-full max-w-[285px] mx-auto";
       } else if (cfg.boards === 2) {
-        container.className = "w-full max-w-[440px] mx-auto grid grid-cols-2 gap-2 items-start";
+        container.className = "w-full max-w-[355px] mx-auto grid grid-cols-2 gap-2 items-start";
       } else if (cfg.boards === 3) {
-        container.className = "w-full max-w-[460px] mx-auto grid grid-cols-3 gap-1.5 items-start";
+        container.className = "w-full max-w-[400px] mx-auto grid grid-cols-3 gap-1.5 items-start";
       } else if (cfg.boards === 4) {
-        container.className = "w-full max-w-[360px] mx-auto grid grid-cols-2 gap-2 items-start";
+        container.className = "w-full max-w-[355px] mx-auto grid grid-cols-2 gap-2 items-start";
       } else {
-        container.className = "w-full max-w-[460px] mx-auto grid grid-cols-3 gap-1.5 items-start";
+        container.className = "w-full max-w-[410px] mx-auto grid grid-cols-3 gap-1.5 items-start";
       }
 
       const isCompact = cfg.boards > 1;
       const fontSizeClass =
         cfg.boards === 1
           ? "text-xl font-extrabold"
-          : cfg.boards === 2
-            ? "text-sm font-bold"
-            : cfg.boards === 4
-              ? "text-xs font-bold"
-              : "text-[11px] font-bold";
+          : cfg.boards === 2 || cfg.boards === 4
+            ? "text-xs font-bold"
+            : "text-[11px] font-bold";
 
       for (let b = 0; b < cfg.boards; b++) {
         const wrapper = document.createElement("div");
@@ -525,13 +529,18 @@
 
         if (isCompact) {
           const header = document.createElement("div");
-          header.className = "flex items-center justify-between mb-1 px-0.5 cursor-pointer";
-          header.title = "Tocar para ampliar";
+          header.className = "flex items-center justify-between mb-1 px-0.5";
           header.innerHTML = `
             <span class="text-[11px] font-bold text-[#64748B] leading-none">#${b + 1}</span>
-            <span id="badge-${b}" class="text-[11px] leading-none opacity-0 transition-opacity">✅</span>
+            <div class="flex items-center gap-1">
+              <span id="badge-${b}" class="text-[11px] leading-none opacity-0 transition-opacity">✅</span>
+              <button type="button" data-zoom="${b}" title="Ampliar tabuleiro" class="text-[11px] leading-none text-[#64748B] hover:text-[#1E293B] px-1">🔍</button>
+            </div>
           `;
-          header.addEventListener("click", () => openZoomModal(b));
+          header.querySelector(`[data-zoom="${b}"]`).addEventListener("click", (e) => {
+            e.stopPropagation();
+            openZoomModal(b);
+          });
           wrapper.appendChild(header);
         }
 
@@ -548,16 +557,14 @@
             const shapeClass = isCompact
               ? "aspect-square w-full rounded-[6px] border"
               : "aspect-square w-full rounded-xl border-2";
-            tile.className = `${shapeClass} ${fontSizeClass} tile-empty flex items-center justify-center tracking-wider transition-colors`;
+            tile.className = `${shapeClass} ${fontSizeClass} tile-empty flex items-center justify-center tracking-wider transition-colors cursor-pointer`;
 
-            // Permite clicar em qualquer célula da linha atual para preencher fora de ordem!
+            // Tocar em qualquer célula da linha atual seleciona a coluna na hora, sem abrir nenhuma tela!
             tile.addEventListener("click", () => {
-              if (!gameOver && r === currentRow && !solved[b]) {
+              if (!gameOver && !solved[b] && r === currentRow) {
                 currentCol = c;
                 updateCurrentRowVisuals();
                 playTone(360, 0.03);
-              } else if (isCompact && r !== currentRow) {
-                openZoomModal(b);
               }
             });
 
@@ -616,10 +623,10 @@
 
           btn.className = `${widthClass} h-11 rounded-xl flex items-center justify-center active:scale-95 transition relative overflow-hidden ${baseColor}`;
 
-          // Nos modos múltiplos, divide o fundo da tecla no MESMO layout do modo!
+          // Quadrantes dentro da tecla espelhando exatamente o layout do modo
           if (!isEnter && !isBack && cfg.boards > 1) {
             const bgGrid = document.createElement("div");
-            bgGrid.className = "absolute inset-0 grid pointer-events-none";
+            bgGrid.className = "absolute inset-0 grid gap-[1px] bg-[#E2E8F0]/70 pointer-events-none";
             bgGrid.style.gridTemplateColumns = `repeat(${cfg.cols}, minmax(0, 1fr))`;
             bgGrid.style.gridTemplateRows = `repeat(${cfg.rows}, minmax(0, 1fr))`;
             for (let b = 0; b < cfg.boards; b++) {
@@ -665,7 +672,7 @@
             if (st) anyTested = true;
             if (st !== "absent") allAbsent = false;
           });
-          btn.classList.toggle("opacity-60", anyTested && allAbsent);
+          btn.classList.toggle("opacity-75", anyTested && allAbsent);
         }
       });
     }
@@ -676,10 +683,8 @@
 
       if (key === "⌫" || key === "BACKSPACE") {
         if (currentGuess[currentCol] !== "") {
-          // Apaga a célula selecionada
           currentGuess[currentCol] = "";
         } else if (currentCol > 0) {
-          // Se a selecionada já está vazia, volta uma e apaga
           currentCol--;
           currentGuess[currentCol] = "";
         }
@@ -705,7 +710,6 @@
           }
         }
 
-        // Avança para a próxima célula vazia, ou para a próxima coluna
         const nextEmpty = currentGuess.findIndex((ch, idx) => idx > currentCol && ch === "");
         if (nextEmpty !== -1) {
           currentCol = nextEmpty;
