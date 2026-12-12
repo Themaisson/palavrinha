@@ -9,9 +9,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --bg-page: #EAE7E0;        /* Fundo areia/linho suave com contraste real */
-      --bg-card: #F8F7F4;        /* Cartão dos tabuleiros */
-      --bg-tile: #FFFFFF;        /* Célula vazia */
+      --bg-page: #EAE7E0;
+      --bg-card: #F8F7F4;
+      --bg-tile: #FFFFFF;
       --border-card: #D6D1C7;
       --border-tile: #CBD5E1;
       --text-main: #1E293B;
@@ -77,6 +77,11 @@
       border-color: #94A3B8;
       color: var(--text-main);
     }
+    .tile-cursor {
+      border-color: #10B981 !important;
+      box-shadow: inset 0 0 0 1.5px #10B981;
+      background-color: #F0FDF4 !important;
+    }
     .tile-active {
       background-color: #FFFFFF;
       border-color: #475569;
@@ -98,7 +103,7 @@
       color: #334155;
     }
 
-    /* Teclas do teclado virtual */
+    /* Teclas e quadrantes com layout espelhado de cada modo */
     .key-default {
       background-color: #FFFFFF;
       border: 1px solid #CBD5E1;
@@ -134,11 +139,10 @@
       opacity: 0.72;
     }
 
-    /* Segmentos multi-tabuleiro no teclado */
-    .seg-empty { background-color: #E2E8F0; }
-    .seg-correct { background-color: #10B981; }
-    .seg-present { background-color: #F59E0B; }
-    .seg-absent { background-color: #94A3B8; }
+    .quad-empty { background-color: #FFFFFF; }
+    .quad-correct { background-color: #A7F3D0; }
+    .quad-present { background-color: #FDE68A; }
+    .quad-absent { background-color: #CBD5E1; }
   </style>
 </head>
 <body class="antialiased">
@@ -187,12 +191,12 @@
       </div>
     </div>
 
-    <!-- Área dos Tabuleiros (dimensionada para caber na tela) -->
-    <main class="flex-1 min-h-0 flex flex-col items-center justify-center overflow-hidden">
-      <div id="boards-container" class="w-full h-full flex items-center justify-center"></div>
+    <!-- Área dos Tabuleiros (quadradinhos perfeitos com scroll suave se precisar em telas muito baixas) -->
+    <main class="flex-1 min-h-0 overflow-y-auto flex flex-col items-center justify-center py-0.5">
+      <div id="boards-container" class="w-full"></div>
 
       <!-- Barra pós-jogo -->
-      <div id="post-game" class="hidden shrink-0 mt-1.5 flex items-center justify-center gap-2">
+      <div id="post-game" class="hidden shrink-0 mt-2 flex items-center justify-center gap-2">
         <button id="btn-share" class="px-3.5 py-2 rounded-xl bg-white text-[#1E293B] border border-[#CBD5E1] text-xs font-semibold shadow-sm active:scale-95 transition">
           Copiar resultado 📋
         </button>
@@ -202,13 +206,13 @@
       </div>
     </main>
 
-    <!-- Teclado Virtual (ENVIAR na direita!) -->
+    <!-- Teclado Virtual (espelha o layout de cada modo e ENVIAR fica na direita) -->
     <footer class="shrink-0 w-full pt-0.5">
       <div id="keyboard" class="flex flex-col gap-1 select-none"></div>
     </footer>
   </div>
 
-  <!-- Modal: Zoom de tabuleiro (útil no Hexa/Quarteto ao tocar em um tabuleiro) -->
+  <!-- Modal: Zoom de tabuleiro -->
   <div id="modal-zoom" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
     <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-2xl max-w-xs w-full p-4 space-y-3 shadow-xl">
       <div class="flex items-center justify-between">
@@ -227,7 +231,7 @@
         <button data-close="modal-help" class="w-8 h-8 rounded-lg bg-white border border-[#D6D1C7] text-sm">✕</button>
       </div>
       <p class="text-xs text-[#475569] leading-relaxed">
-        Escolha o modo no topo (<strong>Solo, Dueto, Trio, Quarteto ou Hexa</strong>). Cada palavra enviada vale para <strong>todos os tabuleiros ao mesmo tempo</strong>!
+        Escolha o modo no topo (<strong>Solo, Dueto, Trio, Quarteto ou Hexa</strong>). Você pode <strong>tocar em qualquer quadradinho da linha atual</strong> para preencher na ordem que quiser!
       </p>
       <div class="space-y-2 text-xs">
         <div class="flex items-center gap-3">
@@ -244,7 +248,7 @@
         </div>
       </div>
       <p class="text-xs text-[#64748B] pt-2 border-t border-[#D6D1C7] leading-relaxed">
-        Dica: nos modos múltiplos, toque em qualquer tabuleiro para vê-lo ampliado!
+        Cada tecla do teclado é dividida no mesmo formato dos tabuleiros (lado a lado no Dueto/Trio, 2×2 no Quarteto, 3×2 no Hexa) para você bater o olho e saber onde cada letra já foi testada.
       </p>
     </div>
   </div>
@@ -361,14 +365,13 @@
       "VIAJA", "VIDAS", "VIDRO", "VIGOR", "VILAO", "VINDA", "VINDO", "VINHO",
       "VINTE", "VIRAR", "VISAO", "VISTA", "VISTO", "VITAL", "VIVER", "VIVOS",
       "VOAR", "VOCES", "VOLTA", "VOTAR", "VOTOS", "VULTO", "XAMPU", "ZELAR",
-      "ZERAR", "ZINCO", "ZONAS", "ZUNIR", "AGUA", "AMOR", "ANJOS", "ANTES",
-      "BATER", "BRUTO", "CARNE", "CHATO", "CHORO", "CORES", "DORES", "FUGAS",
-      "GANAS", "GATOS", "PATOS", "RATOS", "MATOS", "VASCO", "VIDA", "SONOS"
+      "ZERAR", "ZINCO", "ZONAS", "ZUNIR", "BATER", "BRUTO", "CARNE", "CHATO",
+      "CHORO", "CORES", "DORES", "FUGAS", "GANAS", "GATOS", "PATOS", "RATOS",
+      "MATOS", "SONOS"
     ].filter(w => w.length === 5);
 
     const VALID_WORDS = new Set([...SECRET_WORDS, ...EXTRA_VALID]);
 
-    // Teclado com ⌫ no fim da 2ª linha e ENVIAR no lado DIREITO da 3ª linha
     const KEYBOARD_ROWS = [
       ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
       ["A", "S", "D", "F", "G", "H", "J", "K", "L", "⌫"],
@@ -378,9 +381,9 @@
     let currentMode = "solo";
     let secrets = [];
     let solved = [];
-    let guessesHistory = []; // para zoom e compartilhamento
+    let guessesHistory = [];
     let currentRow = 0;
-    let currentCol = 0;
+    let currentCol = 0; // célula atualmente selecionada (0..4)
     let currentGuess = ["", "", "", "", ""];
     let gameOver = false;
     let hintUsed = false;
@@ -481,7 +484,7 @@
 
       updateModeButtons();
       renderBoards();
-      highlightCurrentRow();
+      updateCurrentRowVisuals();
       renderKeyboard();
     }
 
@@ -490,13 +493,17 @@
       const container = document.getElementById("boards-container");
       container.innerHTML = "";
 
-      // Grade proporcional que cabe 100% na tela sem cortar nem deixar buraco
+      // Sempre quadradinhos perfeitos (aspect-square), sem nunca esticar!
       if (cfg.boards === 1) {
-        container.className = "w-full max-w-[310px] h-full flex items-center justify-center";
+        container.className = "w-full max-w-[290px] mx-auto";
+      } else if (cfg.boards === 2) {
+        container.className = "w-full max-w-[440px] mx-auto grid grid-cols-2 gap-2 items-start";
+      } else if (cfg.boards === 3) {
+        container.className = "w-full max-w-[460px] mx-auto grid grid-cols-3 gap-1.5 items-start";
+      } else if (cfg.boards === 4) {
+        container.className = "w-full max-w-[360px] mx-auto grid grid-cols-2 gap-2 items-start";
       } else {
-        container.className = "w-full h-full grid gap-1.5 items-stretch";
-        container.style.gridTemplateColumns = `repeat(${cfg.cols}, minmax(0, 1fr))`;
-        container.style.gridTemplateRows = `repeat(${cfg.rows}, minmax(0, 1fr))`;
+        container.className = "w-full max-w-[460px] mx-auto grid grid-cols-3 gap-1.5 items-start";
       }
 
       const isCompact = cfg.boards > 1;
@@ -505,7 +512,7 @@
           ? "text-xl font-extrabold"
           : cfg.boards === 2
             ? "text-sm font-bold"
-            : cfg.boards <= 4
+            : cfg.boards === 4
               ? "text-xs font-bold"
               : "text-[11px] font-bold";
 
@@ -513,41 +520,47 @@
         const wrapper = document.createElement("div");
         wrapper.id = `board-wrap-${b}`;
         wrapper.className = isCompact
-          ? "p-1.5 rounded-xl bg-[#F8F7F4] border border-[#D6D1C7] flex flex-col min-h-0 h-full transition-colors cursor-pointer"
+          ? "p-1.5 rounded-xl bg-[#F8F7F4] border border-[#D6D1C7] transition-colors"
           : "w-full p-2.5 rounded-2xl bg-[#F8F7F4] border border-[#D6D1C7] shadow-sm";
 
         if (isCompact) {
-          wrapper.addEventListener("click", () => openZoomModal(b));
           const header = document.createElement("div");
-          header.className = "shrink-0 flex items-center justify-between mb-1 px-0.5";
+          header.className = "flex items-center justify-between mb-1 px-0.5 cursor-pointer";
+          header.title = "Tocar para ampliar";
           header.innerHTML = `
             <span class="text-[11px] font-bold text-[#64748B] leading-none">#${b + 1}</span>
             <span id="badge-${b}" class="text-[11px] leading-none opacity-0 transition-opacity">✅</span>
           `;
+          header.addEventListener("click", () => openZoomModal(b));
           wrapper.appendChild(header);
         }
 
         const boardEl = document.createElement("div");
-        boardEl.className = isCompact
-          ? "flex-1 min-h-0 grid gap-[3px]"
-          : "grid gap-1.5";
-        if (isCompact) {
-          boardEl.style.gridTemplateRows = `repeat(${cfg.attempts}, minmax(0, 1fr))`;
-        }
+        boardEl.className = isCompact ? "grid gap-[3px]" : "grid gap-1.5";
 
         for (let r = 0; r < cfg.attempts; r++) {
           const rowEl = document.createElement("div");
           rowEl.id = `b${b}-row-${r}`;
-          rowEl.className = isCompact
-            ? "grid grid-cols-5 gap-[3px] min-h-0"
-            : "grid grid-cols-5 gap-1.5";
+          rowEl.className = isCompact ? "grid grid-cols-5 gap-[3px]" : "grid grid-cols-5 gap-1.5";
           for (let c = 0; c < 5; c++) {
             const tile = document.createElement("div");
             tile.id = `b${b}-tile-${r}-${c}`;
             const shapeClass = isCompact
-              ? "h-full w-full rounded-[6px] border"
-              : "aspect-square rounded-xl border-2";
+              ? "aspect-square w-full rounded-[6px] border"
+              : "aspect-square w-full rounded-xl border-2";
             tile.className = `${shapeClass} ${fontSizeClass} tile-empty flex items-center justify-center tracking-wider transition-colors`;
+
+            // Permite clicar em qualquer célula da linha atual para preencher fora de ordem!
+            tile.addEventListener("click", () => {
+              if (!gameOver && r === currentRow && !solved[b]) {
+                currentCol = c;
+                updateCurrentRowVisuals();
+                playTone(360, 0.03);
+              } else if (isCompact && r !== currentRow) {
+                openZoomModal(b);
+              }
+            });
+
             rowEl.appendChild(tile);
           }
           boardEl.appendChild(rowEl);
@@ -558,16 +571,24 @@
       }
     }
 
-    function highlightCurrentRow() {
+    function updateCurrentRowVisuals() {
       if (gameOver) return;
       const numBoards = MODES[currentMode].boards;
       for (let b = 0; b < numBoards; b++) {
         if (solved[b]) continue;
         for (let c = 0; c < 5; c++) {
           const tile = document.getElementById(`b${b}-tile-${currentRow}-${c}`);
-          if (tile && tile.classList.contains("tile-empty")) {
-            tile.classList.remove("tile-empty");
+          if (!tile) continue;
+          const ch = currentGuess[c];
+          tile.textContent = ch;
+          tile.classList.remove("tile-empty", "tile-row-current", "tile-active", "tile-cursor");
+          if (ch) {
+            tile.classList.add("tile-active");
+          } else {
             tile.classList.add("tile-row-current");
+          }
+          if (c === currentCol) {
+            tile.classList.add("tile-cursor");
           }
         }
       }
@@ -576,7 +597,7 @@
     function renderKeyboard() {
       const kb = document.getElementById("keyboard");
       kb.innerHTML = "";
-      const numBoards = MODES[currentMode].boards;
+      const cfg = MODES[currentMode];
 
       KEYBOARD_ROWS.forEach((row) => {
         const rowEl = document.createElement("div");
@@ -591,27 +612,29 @@
             ? "px-3 text-xs font-bold"
             : isBack
               ? "px-2.5 text-sm font-bold"
-              : "flex-1 max-w-[38px] text-sm font-semibold";
+              : "flex-1 max-w-[38px] text-sm font-bold";
 
-          btn.className = `${widthClass} h-11 rounded-xl flex flex-col items-center justify-center active:scale-95 transition relative overflow-hidden ${baseColor}`;
+          btn.className = `${widthClass} h-11 rounded-xl flex items-center justify-center active:scale-95 transition relative overflow-hidden ${baseColor}`;
+
+          // Nos modos múltiplos, divide o fundo da tecla no MESMO layout do modo!
+          if (!isEnter && !isBack && cfg.boards > 1) {
+            const bgGrid = document.createElement("div");
+            bgGrid.className = "absolute inset-0 grid pointer-events-none";
+            bgGrid.style.gridTemplateColumns = `repeat(${cfg.cols}, minmax(0, 1fr))`;
+            bgGrid.style.gridTemplateRows = `repeat(${cfg.rows}, minmax(0, 1fr))`;
+            for (let b = 0; b < cfg.boards; b++) {
+              const quad = document.createElement("div");
+              quad.dataset.board = b;
+              quad.className = "quad-empty transition-colors";
+              bgGrid.appendChild(quad);
+            }
+            btn.appendChild(bgGrid);
+          }
 
           const label = document.createElement("span");
           label.textContent = isEnter ? "ENVIAR" : key;
-          label.className = "leading-none";
+          label.className = "relative z-10 leading-none";
           btn.appendChild(label);
-
-          if (!isEnter && !isBack && numBoards > 1) {
-            const bar = document.createElement("div");
-            bar.className = "grid gap-[2px] w-4/5 mt-1";
-            bar.style.gridTemplateColumns = `repeat(${numBoards}, minmax(0, 1fr))`;
-            for (let b = 0; b < numBoards; b++) {
-              const seg = document.createElement("span");
-              seg.dataset.board = b;
-              seg.className = "h-[3px] rounded-full seg-empty";
-              bar.appendChild(seg);
-            }
-            btn.appendChild(bar);
-          }
 
           btn.addEventListener("click", () => handleInput(key));
           rowEl.appendChild(btn);
@@ -631,18 +654,18 @@
           btn.classList.remove("key-default", "key-correct", "key-present", "key-absent");
           btn.classList.add(st ? `key-${st}` : "key-default");
         } else {
-          const segs = btn.querySelectorAll("[data-board]");
+          const quads = btn.querySelectorAll("[data-board]");
           let allAbsent = true;
           let anyTested = false;
-          segs.forEach((seg) => {
-            const b = Number(seg.dataset.board);
+          quads.forEach((quad) => {
+            const b = Number(quad.dataset.board);
             const st = keyStates[b][k];
-            seg.classList.remove("seg-empty", "seg-correct", "seg-present", "seg-absent");
-            seg.classList.add(st ? `seg-${st}` : "seg-empty");
+            quad.classList.remove("quad-empty", "quad-correct", "quad-present", "quad-absent");
+            quad.classList.add(st ? `quad-${st}` : "quad-empty");
             if (st) anyTested = true;
             if (st !== "absent") allAbsent = false;
           });
-          btn.classList.toggle("opacity-55", anyTested && allAbsent);
+          btn.classList.toggle("opacity-60", anyTested && allAbsent);
         }
       });
     }
@@ -652,18 +675,16 @@
       const numBoards = MODES[currentMode].boards;
 
       if (key === "⌫" || key === "BACKSPACE") {
-        if (currentCol > 0) {
+        if (currentGuess[currentCol] !== "") {
+          // Apaga a célula selecionada
+          currentGuess[currentCol] = "";
+        } else if (currentCol > 0) {
+          // Se a selecionada já está vazia, volta uma e apaga
           currentCol--;
           currentGuess[currentCol] = "";
-          for (let b = 0; b < numBoards; b++) {
-            if (solved[b]) continue;
-            const tile = document.getElementById(`b${b}-tile-${currentRow}-${currentCol}`);
-            tile.textContent = "";
-            tile.classList.remove("tile-active", "animate-pop");
-            tile.classList.add("tile-row-current");
-          }
-          playTone(280, 0.05);
         }
+        updateCurrentRowVisuals();
+        playTone(280, 0.05);
         return;
       }
 
@@ -672,23 +693,34 @@
         return;
       }
 
-      if (/^[A-Z]$/.test(key) && currentCol < 5) {
+      if (/^[A-Z]$/.test(key)) {
         currentGuess[currentCol] = key;
         for (let b = 0; b < numBoards; b++) {
           if (solved[b]) continue;
           const tile = document.getElementById(`b${b}-tile-${currentRow}-${currentCol}`);
-          tile.textContent = key;
-          tile.classList.remove("tile-empty", "tile-row-current");
-          tile.classList.add("tile-active", "animate-pop");
+          if (tile) {
+            tile.classList.remove("animate-pop");
+            void tile.offsetWidth;
+            tile.classList.add("animate-pop");
+          }
         }
-        currentCol++;
+
+        // Avança para a próxima célula vazia, ou para a próxima coluna
+        const nextEmpty = currentGuess.findIndex((ch, idx) => idx > currentCol && ch === "");
+        if (nextEmpty !== -1) {
+          currentCol = nextEmpty;
+        } else if (currentCol < 4) {
+          currentCol++;
+        }
+
+        updateCurrentRowVisuals();
         playTone(420 + currentCol * 25, 0.05);
       }
     }
 
     function submitGuess() {
       const cfg = MODES[currentMode];
-      if (currentCol < 5) {
+      if (currentGuess.some((ch) => ch === "")) {
         shakeActiveRows();
         showToast("Faltam letras!");
         playTone(180, 0.12, "sawtooth", 0.03);
@@ -716,7 +748,7 @@
           setTimeout(() => {
             tile.classList.add("animate-flip");
             setTimeout(() => {
-              tile.classList.remove("tile-active", "tile-empty", "tile-row-current");
+              tile.classList.remove("tile-active", "tile-empty", "tile-row-current", "tile-cursor");
               tile.classList.add(`tile-${status}`);
             }, 190);
           }, col * 70);
@@ -770,7 +802,7 @@
           currentRow++;
           currentCol = 0;
           currentGuess = ["", "", "", "", ""];
-          highlightCurrentRow();
+          updateCurrentRowVisuals();
         }
       }, revealDuration);
     }
@@ -934,9 +966,21 @@
 
     window.addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === "Enter") handleInput("ENTER");
-      else if (e.key === "Backspace") handleInput("BACKSPACE");
-      else {
+      if (e.key === "ArrowLeft") {
+        if (!gameOver && currentCol > 0) {
+          currentCol--;
+          updateCurrentRowVisuals();
+        }
+      } else if (e.key === "ArrowRight") {
+        if (!gameOver && currentCol < 4) {
+          currentCol++;
+          updateCurrentRowVisuals();
+        }
+      } else if (e.key === "Enter") {
+        handleInput("ENTER");
+      } else if (e.key === "Backspace") {
+        handleInput("BACKSPACE");
+      } else {
         const clean = e.key
           .normalize("NFD")
           .replace(/[\u0300-\u036f]/g, "")
