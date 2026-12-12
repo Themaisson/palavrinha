@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Palavrinha — Solo, Dueto, Trio, Quarteto e Hexa</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./words.js?v=7"></script>
   <style>
     :root {
       --bg-page: #EAE7E0;
@@ -166,16 +167,21 @@
         </div>
 
         <div class="text-center">
-          <h1 class="text-base font-extrabold tracking-tight leading-none text-[#1E293B]">Palavrinha</h1>
-          <p id="mode-subtitle" class="text-[11px] text-[#64748B] mt-0.5">Solo • 6 tentativas</p>
+          <div class="flex items-center justify-center gap-1.5">
+            <h1 class="text-base font-extrabold tracking-tight leading-none text-[#1E293B]">Palavrinha</h1>
+            <button id="btn-rank-pill" title="Ver seu Rank" class="px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] border border-[#FCD34D] text-[10px] font-bold leading-none active:scale-95 transition">
+              🌱 0 pts
+            </button>
+          </div>
+          <p id="mode-subtitle" class="text-[11px] text-[#64748B] mt-0.5">Solo • 6 tentativas • v7</p>
         </div>
 
         <div class="flex items-center gap-1">
           <button id="btn-hint" title="Usar dica (1 por partida)" class="h-8 px-2.5 rounded-xl bg-[#EDE9FE] text-[#5B21B6] border border-[#DDD6FE] text-xs font-semibold active:scale-95 transition">
             💡 Dica
           </button>
-          <button id="btn-stats" title="Estatísticas" class="w-8 h-8 rounded-xl bg-white border border-[#D6D1C7] flex items-center justify-center text-xs active:scale-95 transition">
-            📊
+          <button id="btn-stats" title="Estatísticas e Rank" class="w-8 h-8 rounded-xl bg-white border border-[#D6D1C7] flex items-center justify-center text-xs active:scale-95 transition">
+            🏆
           </button>
         </div>
       </div>
@@ -203,11 +209,14 @@
 
       <!-- Barra pós-jogo -->
       <div id="post-game" class="hidden shrink-0 mt-2 flex items-center justify-center gap-2">
+        <span id="last-points-badge" class="hidden px-2.5 py-1.5 rounded-xl bg-[#FEF3C7] text-[#92400E] border border-[#FCD34D] text-xs font-bold">
+          +0 pts
+        </span>
         <button id="btn-share" class="px-3.5 py-2 rounded-xl bg-white text-[#1E293B] border border-[#CBD5E1] text-xs font-semibold shadow-sm active:scale-95 transition">
-          Copiar resultado 📋
+          Copiar 📋
         </button>
         <button id="btn-new-game" class="px-4 py-2 rounded-xl bg-[#A7F3D0] text-[#064E3B] border border-[#34D399] text-xs font-bold shadow-sm active:scale-95 transition">
-          Próxima partida ✨
+          Próxima ✨
         </button>
       </div>
     </main>
@@ -254,38 +263,64 @@
         </div>
       </div>
       <p class="text-xs text-[#64748B] pt-2 border-t border-[#D6D1C7] leading-relaxed">
-        Cada tecla do teclado é dividida nos mesmos quadrantes dos tabuleiros (lado a lado no Dueto, 2+1 no Trio, 2×2 no Quarteto, 3×2 no Hexa) para você saber onde cada letra existe.
+        <strong>Rank & Pontos:</strong> Quanto antes você acertar, maior a pontuação! Modos maiores multiplicam os pontos (Solo 1×, Dueto 2×, Trio 3×, Quarteto 4×, Hexa 6×).
       </p>
     </div>
   </div>
 
-  <!-- Modal: Estatísticas -->
+  <!-- Modal: Rank & Estatísticas -->
   <div id="modal-stats" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
-    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
+    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-2xl max-w-sm w-full p-5 space-y-3.5 shadow-xl">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold">Suas Estatísticas</h2>
+        <h2 class="text-base font-bold">Seu Rank & Estatísticas</h2>
         <button data-close="modal-stats" class="w-8 h-8 rounded-lg bg-white border border-[#D6D1C7] text-sm">✕</button>
       </div>
-      <div class="grid grid-cols-4 gap-2 text-center">
-        <div class="p-2.5 rounded-xl bg-white border border-[#D6D1C7]">
-          <div id="stat-played" class="text-lg font-bold">0</div>
-          <div class="text-xs text-[#64748B]">Jogos</div>
+
+      <!-- Cartão de Rank -->
+      <div class="p-3 rounded-2xl bg-white border border-[#D6D1C7] space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span id="rank-icon" class="text-2xl leading-none">🌱</span>
+            <div>
+              <div id="rank-name" class="text-sm font-extrabold text-[#1E293B]">Iniciante</div>
+              <div id="rank-next-label" class="text-[11px] text-[#64748B]">Próximo: Curioso (500 pts)</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div id="stat-points" class="text-base font-extrabold text-[#065F46]">0</div>
+            <div class="text-[10px] text-[#64748B]">pontos</div>
+          </div>
         </div>
-        <div class="p-2.5 rounded-xl bg-white border border-[#D6D1C7]">
-          <div id="stat-winrate" class="text-lg font-bold">0%</div>
-          <div class="text-xs text-[#64748B]">Vitórias</div>
-        </div>
-        <div class="p-2.5 rounded-xl bg-white border border-[#D6D1C7]">
-          <div id="stat-streak" class="text-lg font-bold">0</div>
-          <div class="text-xs text-[#64748B]">Sequência</div>
-        </div>
-        <div class="p-2.5 rounded-xl bg-white border border-[#D6D1C7]">
-          <div id="stat-best" class="text-lg font-bold">0</div>
-          <div class="text-xs text-[#64748B]">Recorde</div>
+        <div class="w-full h-2 rounded-full bg-[#EAE7E0] overflow-hidden">
+          <div id="rank-progress-bar" class="h-full bg-[#34D399] rounded-full transition-all duration-300" style="width: 0%"></div>
         </div>
       </div>
+
+      <div class="grid grid-cols-4 gap-2 text-center">
+        <div class="p-2 rounded-xl bg-white border border-[#D6D1C7]">
+          <div id="stat-played" class="text-base font-bold">0</div>
+          <div class="text-[11px] text-[#64748B]">Jogos</div>
+        </div>
+        <div class="p-2 rounded-xl bg-white border border-[#D6D1C7]">
+          <div id="stat-winrate" class="text-base font-bold">0%</div>
+          <div class="text-[11px] text-[#64748B]">Vitórias</div>
+        </div>
+        <div class="p-2 rounded-xl bg-white border border-[#D6D1C7]">
+          <div id="stat-streak" class="text-base font-bold">0</div>
+          <div class="text-[11px] text-[#64748B]">Sequência</div>
+        </div>
+        <div class="p-2 rounded-xl bg-white border border-[#D6D1C7]">
+          <div id="stat-best" class="text-base font-bold">0</div>
+          <div class="text-[11px] text-[#64748B]">Recorde</div>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-[#64748B] text-center leading-relaxed">
+        Multiplicadores: <strong>Solo 1×</strong> • <strong>Dueto 2×</strong> • <strong>Trio 3×</strong> • <strong>Quarteto 4×</strong> • <strong>Hexa 6×</strong> (+20% sem dica)
+      </p>
+
       <button id="btn-reset-stats" class="w-full py-2 rounded-xl bg-white border border-[#D6D1C7] text-xs text-[#64748B] hover:opacity-80 transition">
-        Zerar estatísticas
+        Zerar estatísticas e rank
       </button>
     </div>
   </div>
@@ -311,72 +346,44 @@
       "VIDEO", "JOGOS", "NIVEL", "BONUS", "FAZER", "TERRA", "AREIA", "FLORA"
     ];
 
-    const EXTRA_VALID = [
-      "ABRIR", "ACASO", "ACIMA", "AGORA", "AINDA", "ALUNO", "AMBAS", "ANDAR",
-      "ANTES", "ARTES", "ASSIM", "ATRAS", "AULAS", "AUTOR", "AVIAO", "BAIXO",
-      "BALAO", "BANCO", "BANDA", "BARRA", "BEBER", "BEIJO", "BELOS", "BICHO",
-      "BLOCO", "BOLSA", "BOMBA", "BORDA", "BRACO", "BREVE", "BRUXA", "BUSCA",
-      "CABRA", "CACAU", "CAIXA", "CALOR", "CAMAS", "CANAL", "CARRO", "CASAS",
-      "CAUSA", "CEDER", "CERCA", "CERTO", "CESTA", "CHEFE", "CHEIO", "CINCO",
-      "CINZA", "COBRA", "COISA", "COMER", "CONTA", "CORPO", "CORTE", "COSTA",
-      "COURO", "CRISE", "CULPA", "CURTO", "DANCA", "DEDOS", "DEIXA", "DENTE",
-      "DESDE", "DEVER", "DICAS", "DISCO", "DIZER", "DOBRO", "DRAMA", "DUPLA",
-      "DUROU", "ELITE", "ENTAO", "ENTRE", "ENVIO", "ERRAR", "ESTAR", "EXATO",
-      "FALAR", "FALHA", "FALTA", "FASES", "FEIRA", "FERRO", "FICAR", "FILHA",
-      "FILHO", "FILME", "FINAL", "FIRME", "FOCAR", "FOGOS", "FONTE", "FORMA",
-      "FORTE", "FRACO", "FRASE", "FREIO", "FRUTA", "FUGIR", "FUNDO", "GANHO",
-      "GARFO", "GASTO", "GELAR", "GENTE", "GERAL", "GIRAR", "GLOBO", "GOLPE",
-      "GOSTO", "GRADE", "GRAMA", "GRAVE", "GRUPO", "HAVER", "HORAS", "HOTEL",
-      "HUMOR", "IDADE", "IGUAL", "ILHAS", "INDIO", "IRMAO", "JANTA", "JOGAR",
-      "JUIZO", "JUNHO", "JULHO", "JUNTO", "LADOS", "LAGOA", "LANCA", "LARGO",
-      "LATIM", "LAVAR", "LAZER", "LEGAL", "LEITE", "LENTO", "LENDA", "LEVAR",
-      "LIMAO", "LIMPO", "LINDO", "LISTA", "LIVRE", "LOCAL", "LONGE", "LOTAR",
-      "LOUCO", "LUGAR", "LUTAR", "MACIO", "MAIOR", "MALAS", "MAMAE", "MANDA",
-      "MANGA", "MANHA", "MANSO", "MAPAS", "MARCA", "MARCO", "MASSA", "MATAR",
-      "MEDIR", "MEIAS", "MEIGO", "MELAO", "MENOR", "MENOS", "MENTE", "MESAS",
-      "MESMO", "METAL", "METRO", "MIDIA", "MILHO", "MINHA", "MIOLO", "MIRAR",
-      "MISSA", "MODAS", "MOEDA", "MOLHO", "MORAR", "MORRO", "MORTE", "MOSCA",
-      "MOTOR", "MOVER", "MUITO", "MURAL", "MUSEU", "MUSGO", "NACAO", "NADAR",
-      "NARIZ", "NATAL", "NEGAR", "NERVO", "NEVES", "NINHO", "NORTE", "NOSSO",
-      "NOTAR", "NOVOS", "NUNCA", "OBRAS", "OBVIO", "OESTE", "OLHOS", "OMBRO",
-      "ONDAS", "ONTEM", "OPCAO", "ORDEM", "ORGAO", "OSSOS", "OTIMO", "OURO",
-      "OUTRO", "OUVIR", "PADRE", "PAGAR", "PALCO", "PALHA", "PALMA", "PANOS",
-      "PAPAI", "PAPEL", "PARAR", "PARDO", "PARTE", "PASSO", "PASTA", "PATAS",
-      "PATIO", "PAUSA", "PAVAO", "PECAS", "PEDIR", "PEGAR", "PEITO", "PEIXE",
-      "PELOS", "PENAL", "PENAS", "PERDA", "PERTO", "PESAR", "PESCA", "PIADA",
-      "PIANO", "PICAR", "PILHA", "PINGO", "PINTO", "PISTA", "PLACA", "PLENA",
-      "PLENO", "POBRE", "PODER", "POEMA", "POETA", "POLAR", "POLPA", "POMAR",
-      "PONTO", "PORCO", "POREM", "PORTO", "POSSE", "POSTE", "POUCO", "PRACA",
-      "PRATA", "PRECO", "PREGO", "PRESA", "PRESO", "PRETO", "PRIMA", "PRIMO",
-      "PROSA", "PROVA", "PUDER", "PULAR", "PULSO", "PUNHO", "PURO", "QUAIS",
-      "QUEDA", "QUERO", "QUILO", "QUINA", "RADIO", "RAIVA", "RAMOS", "RAPAZ",
-      "RAZAO", "REAIS", "RECEM", "REDES", "REGAR", "REINO", "REMAR", "RENDA",
-      "RESTO", "REZAR", "RICOS", "RISCO", "ROCHA", "RODAR", "ROLAR", "ROMBO",
-      "ROSAS", "ROSTO", "ROUPA", "RUAS", "RUIDO", "RUINS", "RURAL", "SABER",
-      "SACAR", "SAIDA", "SALAS", "SALDO", "SALSA", "SALVO", "SAMBA", "SANTO",
-      "SAPOS", "SAUDE", "SECAR", "SEDAS", "SEGUE", "SEIOS", "SEITA", "SELVA",
-      "SENDO", "SENSO", "SERIA", "SERIO", "SERVE", "SETOR", "SEXTA", "SEXTO",
-      "SIGLA", "SINAL", "SINTO", "SITIO", "SOBRA", "SOBRE", "SOCIO", "SOFRE",
-      "SOLAR", "SOLOS", "SOLTA", "SOLTO", "SOMAR", "SOMOS", "SOPRO", "SORTE",
-      "SUAVE", "SUBIR", "SUCOS", "SUJOS", "SUMIR", "SUPER", "SURDO", "SURGE",
-      "SUSTO", "TABUA", "TACOS", "TALCO", "TAMPA", "TANGO", "TANTO", "TAPAR",
-      "TAXAS", "TECLA", "TELAS", "TELHA", "TEMAS", "TEMER", "TENIS", "TENSO",
-      "TENTA", "TERCA", "TERCO", "TESTE", "TINTA", "TINTO", "TIPOS", "TIRAR",
-      "TITIO", "TOCAR", "TODOS", "TOMAR", "TONTO", "TOQUE", "TORNA", "TORTA",
-      "TORTO", "TOSSE", "TOTAL", "TRAJE", "TRAMA", "TRECO", "TREZE", "TRIBO",
-      "TROCA", "TRONO", "TROPA", "TURMA", "TURNO", "UNICA", "UNICO", "UNIR",
-      "USADA", "USADO", "USINA", "UTEIS", "VACAS", "VAGAR", "VALER", "VALSA",
-      "VAMOS", "VAPOR", "VARAL", "VASOS", "VAZIO", "VEIAS", "VELAS", "VELHA",
-      "VELHO", "VENDA", "VENHO", "VERAO", "VERBO", "VERSO", "VESTE", "VEZES",
-      "VIAJA", "VIDAS", "VIDRO", "VIGOR", "VILAO", "VINDA", "VINDO", "VINHO",
-      "VINTE", "VIRAR", "VISAO", "VISTA", "VISTO", "VITAL", "VIVER", "VIVOS",
-      "VOAR", "VOCES", "VOLTA", "VOTAR", "VOTOS", "VULTO", "XAMPU", "ZELAR",
-      "ZERAR", "ZINCO", "ZONAS", "ZUNIR", "BATER", "BRUTO", "CARNE", "CHATO",
-      "CHORO", "CORES", "DORES", "FUGAS", "GANAS", "GATOS", "PATOS", "RATOS",
-      "MATOS", "SONOS"
-    ].filter(w => w.length === 5);
+    const VALID_WORDS = window.PALAVRINHA_VALID_WORDS || new Set(SECRET_WORDS);
 
-    const VALID_WORDS = new Set([...SECRET_WORDS, ...EXTRA_VALID]);
+    const RANKS = [
+      { min: 0,     name: "Iniciante",          icon: "🌱" },
+      { min: 500,   name: "Curioso",            icon: "🔍" },
+      { min: 1500,  name: "Caçador de Letras",  icon: "🧭" },
+      { min: 3500,  name: "Estrategista",       icon: "🧠" },
+      { min: 7000,  name: "Mestre das Palavras",icon: "👑" },
+      { min: 15000, name: "Grão-Mestre",        icon: "🔥" },
+      { min: 30000, name: "Lenda",              icon: "🏆" }
+    ];
+
+    function getRankInfo(points) {
+      let current = RANKS[0];
+      let next = null;
+      for (let i = 0; i < RANKS.length; i++) {
+        if (points >= RANKS[i].min) {
+          current = RANKS[i];
+          next = RANKS[i + 1] || null;
+        }
+      }
+      const pct = next
+        ? Math.min(100, Math.round(((points - current.min) / (next.min - current.min)) * 100))
+        : 100;
+      return { current, next, pct };
+    }
+
+    function calculateMatchPoints(modeKey, attemptsUsed, maxAttempts, solvedCount, totalBoards, usedHint) {
+      const mult = MODES[modeKey].boards; // Solo=1, Dueto=2, Trio=3, Quarteto=4, Hexa=6
+      if (solvedCount === totalBoards) {
+        const remaining = Math.max(0, maxAttempts - attemptsUsed);
+        let pts = (100 + remaining * 30) * mult;
+        if (!usedHint) pts = Math.round(pts * 1.2);
+        return pts;
+      }
+      // Pontos parciais se acertou alguns tabuleiros nos modos múltiplos
+      return solvedCount > 0 ? solvedCount * 35 * Math.max(1, Math.floor(mult / 2)) : 0;
+    }
 
     const KEYBOARD_ROWS = [
       ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
@@ -402,9 +409,19 @@
     function loadStats() {
       try {
         const raw = localStorage.getItem(STATS_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { played: 0, wins: 0, streak: 0, best: 0, points: 0, ...parsed };
+        }
       } catch (_) {}
-      return { played: 0, wins: 0, streak: 0, best: 0 };
+      return { played: 0, wins: 0, streak: 0, best: 0, points: 0 };
+    }
+
+    function updateRankBadge() {
+      const pts = stats.points || 0;
+      const { current } = getRankInfo(pts);
+      const pill = document.getElementById("btn-rank-pill");
+      if (pill) pill.textContent = `${current.icon} ${pts.toLocaleString("pt-BR")} pts`;
     }
 
     function saveStats() {
@@ -467,7 +484,7 @@
           : "mode-btn px-2.5 py-1 rounded-full text-xs font-semibold border bg-white text-[#64748B] border-[#D6D1C7] active:scale-95 transition";
       });
       const cfg = MODES[currentMode];
-      document.getElementById("mode-subtitle").textContent = `${cfg.label} • ${cfg.attempts} tentativas • v6`;
+      document.getElementById("mode-subtitle").textContent = `${cfg.label} • ${cfg.attempts} tentativas • v7`;
     }
 
     function initGame(mode = currentMode) {
@@ -484,11 +501,14 @@
       hintUsed = false;
 
       document.getElementById("post-game").classList.add("hidden");
+      const ptsBadge = document.getElementById("last-points-badge");
+      if (ptsBadge) ptsBadge.classList.add("hidden");
       const hintBtn = document.getElementById("btn-hint");
       hintBtn.disabled = false;
       hintBtn.classList.remove("opacity-40");
 
       updateModeButtons();
+      updateRankBadge();
       renderBoards();
       updateCurrentRowVisuals();
       renderKeyboard();
@@ -828,22 +848,41 @@
         const allSolved = solved.every(Boolean);
         if (allSolved) {
           gameOver = true;
+          const earned = calculateMatchPoints(currentMode, rowToReveal + 1, cfg.attempts, cfg.boards, cfg.boards, hintUsed);
           stats.played++;
           stats.wins++;
           stats.streak++;
           stats.best = Math.max(stats.best, stats.streak);
+          stats.points = (stats.points || 0) + earned;
           saveStats();
+          updateRankBadge();
           playWinChime();
-          showToast(`Parabéns! Você venceu o ${cfg.label}!`, 2600);
+          const ptsBadge = document.getElementById("last-points-badge");
+          if (ptsBadge) {
+            ptsBadge.textContent = `+${earned} pts`;
+            ptsBadge.classList.remove("hidden");
+          }
+          showToast(`Parabéns! +${earned} pts (${cfg.label})`, 2800);
           document.getElementById("post-game").classList.remove("hidden");
           fitBoards();
         } else if (rowToReveal === cfg.attempts - 1) {
           gameOver = true;
+          const solvedCount = solved.filter(Boolean).length;
+          const earned = calculateMatchPoints(currentMode, cfg.attempts, cfg.attempts, solvedCount, cfg.boards, hintUsed);
           stats.played++;
           stats.streak = 0;
+          stats.points = (stats.points || 0) + earned;
           saveStats();
+          updateRankBadge();
+          if (earned > 0) {
+            const ptsBadge = document.getElementById("last-points-badge");
+            if (ptsBadge) {
+              ptsBadge.textContent = `+${earned} pts`;
+              ptsBadge.classList.remove("hidden");
+            }
+          }
           const missed = secrets.filter((_, i) => !solved[i]).join(", ");
-          showToast(`Faltaram: ${missed}`, 4200);
+          showToast(`Faltaram: ${missed}${earned > 0 ? ` (+${earned} pts)` : ""}`, 4200);
           document.getElementById("post-game").classList.remove("hidden");
           fitBoards();
         } else {
@@ -989,27 +1028,38 @@
     }
 
     document.getElementById("btn-help").addEventListener("click", () => openModal("modal-help"));
-    document.getElementById("btn-stats").addEventListener("click", () => {
+    function openStatsModal() {
+      const pts = stats.points || 0;
+      const { current, next, pct } = getRankInfo(pts);
+      document.getElementById("rank-icon").textContent = current.icon;
+      document.getElementById("rank-name").textContent = current.name;
+      document.getElementById("stat-points").textContent = pts.toLocaleString("pt-BR");
+      document.getElementById("rank-progress-bar").style.width = `${pct}%`;
+      document.getElementById("rank-next-label").textContent = next
+        ? `Faltam ${(next.min - pts).toLocaleString("pt-BR")} pts para ${next.icon} ${next.name}`
+        : "Rank máximo alcançado!";
+
       document.getElementById("stat-played").textContent = stats.played;
       const wr = stats.played ? Math.round((stats.wins / stats.played) * 100) : 0;
       document.getElementById("stat-winrate").textContent = `${wr}%`;
       document.getElementById("stat-streak").textContent = stats.streak;
       document.getElementById("stat-best").textContent = stats.best;
       openModal("modal-stats");
-    });
+    }
+
+    document.getElementById("btn-stats").addEventListener("click", openStatsModal);
+    document.getElementById("btn-rank-pill").addEventListener("click", openStatsModal);
 
     document.querySelectorAll("[data-close]").forEach((btn) => {
       btn.addEventListener("click", () => closeModal(btn.dataset.close));
     });
 
     document.getElementById("btn-reset-stats").addEventListener("click", () => {
-      stats = { played: 0, wins: 0, streak: 0, best: 0 };
+      stats = { played: 0, wins: 0, streak: 0, best: 0, points: 0 };
       saveStats();
-      document.getElementById("stat-played").textContent = "0";
-      document.getElementById("stat-winrate").textContent = "0%";
-      document.getElementById("stat-streak").textContent = "0";
-      document.getElementById("stat-best").textContent = "0";
-      showToast("Estatísticas zeradas");
+      updateRankBadge();
+      openStatsModal();
+      showToast("Estatísticas e rank zerados");
     });
 
     window.addEventListener("keydown", (e) => {
