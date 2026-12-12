@@ -3,42 +3,49 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#FAF7F2" />
+  <meta name="theme-color" content="#EAE7E0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Palavrinha — Solo, Dueto, Trio, Quarteto e Hexa</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --background: #FAF7F2;
-      --card: #FFFFFF;
-      --foreground: #1E293B;
-      --muted-foreground: #64748B;
-      --border: #E5E0D8;
+      --bg-page: #EAE7E0;        /* Fundo areia/linho suave com contraste real */
+      --bg-card: #F8F7F4;        /* Cartão dos tabuleiros */
+      --bg-tile: #FFFFFF;        /* Célula vazia */
+      --border-card: #D6D1C7;
+      --border-tile: #CBD5E1;
+      --text-main: #1E293B;
+      --text-muted: #64748B;
     }
 
     * {
       -webkit-tap-highlight-color: transparent;
       user-select: none;
+      box-sizing: border-box;
     }
 
-    body {
-      background-color: var(--background);
-      color: var(--foreground);
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: var(--bg-page);
+      color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
     }
 
     @keyframes pop {
-      0% { transform: scale(0.92); }
+      0% { transform: scale(0.9); }
       50% { transform: scale(1.08); }
       100% { transform: scale(1); }
     }
 
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-6px); }
-      40% { transform: translateX(6px); }
-      60% { transform: translateX(-4px); }
-      80% { transform: translateX(4px); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
     }
 
     @keyframes flipReveal {
@@ -50,196 +57,224 @@
 
     @keyframes bounceWin {
       0%, 100% { transform: translateY(0); }
-      40% { transform: translateY(-6px); }
+      40% { transform: translateY(-5px); }
       70% { transform: translateY(-2px); }
     }
 
-    .animate-pop { animation: pop 0.14s ease-out; }
-    .animate-shake { animation: shake 0.35s ease-in-out; }
-    .animate-flip { animation: flipReveal 0.42s ease-in-out forwards; }
-    .animate-win { animation: bounceWin 0.5s ease-in-out; }
+    .animate-pop { animation: pop 0.13s ease-out; }
+    .animate-shake { animation: shake 0.32s ease-in-out; }
+    .animate-flip { animation: flipReveal 0.4s ease-in-out forwards; }
+    .animate-win { animation: bounceWin 0.45s ease-in-out; }
 
-    /* Paleta pastel relaxante para os blocos */
+    /* Estados dos blocos em pastel relaxante */
     .tile-empty {
-      background-color: var(--card);
-      border-color: var(--border);
-      color: var(--foreground);
+      background-color: var(--bg-tile);
+      border-color: var(--border-tile);
+      color: var(--text-main);
+    }
+    .tile-row-current {
+      background-color: #FFFFFF;
+      border-color: #94A3B8;
+      color: var(--text-main);
     }
     .tile-active {
-      background-color: var(--card);
-      border-color: #94A3B8;
-      color: var(--foreground);
+      background-color: #FFFFFF;
+      border-color: #475569;
+      color: var(--text-main);
     }
     .tile-correct {
       background-color: #A7F3D0;
-      border-color: #6EE7B7;
+      border-color: #34D399;
       color: #064E3B;
     }
     .tile-present {
       background-color: #FDE68A;
-      border-color: #FCD34D;
+      border-color: #FBBF24;
       color: #78350F;
     }
     .tile-absent {
-      background-color: #E2E8F0;
-      border-color: #CBD5E1;
-      color: #475569;
+      background-color: #CBD5E1;
+      border-color: #94A3B8;
+      color: #334155;
     }
 
     /* Teclas do teclado virtual */
     .key-default {
-      background-color: var(--card);
-      border: 1px solid var(--border);
-      color: var(--foreground);
-      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.06);
+      background-color: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      color: #1E293B;
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.08);
+    }
+    .key-enter {
+      background-color: #A7F3D0;
+      border: 1px solid #6EE7B7;
+      color: #064E3B;
+      box-shadow: 0 1px 0 rgba(6, 78, 59, 0.12);
+    }
+    .key-backspace {
+      background-color: #F1F5F9;
+      border: 1px solid #CBD5E1;
+      color: #334155;
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.08);
     }
     .key-correct {
       background-color: #A7F3D0;
-      border: 1px solid #6EE7B7;
+      border: 1px solid #34D399;
       color: #064E3B;
     }
     .key-present {
       background-color: #FDE68A;
-      border: 1px solid #FCD34D;
+      border: 1px solid #FBBF24;
       color: #78350F;
     }
     .key-absent {
-      background-color: #E2E8F0;
-      border: 1px solid #CBD5E1;
-      color: #64748B;
+      background-color: #CBD5E1;
+      border: 1px solid #94A3B8;
+      color: #475569;
       opacity: 0.72;
     }
 
-    /* Segmentos de cor no teclado multi-tabuleiro */
-    .seg-empty { background-color: transparent; }
-    .seg-correct { background-color: #34D399; }
-    .seg-present { background-color: #FBBF24; }
-    .seg-absent { background-color: #CBD5E1; }
+    /* Segmentos multi-tabuleiro no teclado */
+    .seg-empty { background-color: #E2E8F0; }
+    .seg-correct { background-color: #10B981; }
+    .seg-present { background-color: #F59E0B; }
+    .seg-absent { background-color: #94A3B8; }
   </style>
 </head>
-<body class="antialiased m-0 p-0">
-  <div class="max-w-lg mx-auto h-[100dvh] flex flex-col justify-between px-2.5 py-2.5 gap-1.5 overflow-hidden">
-    <!-- Cabeçalho -->
-    <header class="shrink-0 space-y-2">
-      <div class="flex items-center justify-between border-b border-[var(--border)] pb-2">
-        <div class="flex items-center gap-1.5">
-          <button id="btn-help" title="Como jogar" class="w-8 h-8 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-xs font-semibold hover:opacity-80 active:scale-95 transition">
+<body class="antialiased">
+  <div class="max-w-lg mx-auto h-[100dvh] flex flex-col justify-between px-2 py-2 gap-1.5 overflow-hidden">
+    <!-- Cabeçalho compacto -->
+    <header class="shrink-0 space-y-1.5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-1">
+          <button id="btn-help" title="Como jogar" class="w-8 h-8 rounded-xl bg-white border border-[#D6D1C7] flex items-center justify-center text-xs font-bold text-[#334155] active:scale-95 transition">
             ?
           </button>
-          <button id="btn-sound" title="Alternar som" class="w-8 h-8 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-xs hover:opacity-80 active:scale-95 transition">
+          <button id="btn-sound" title="Alternar som" class="w-8 h-8 rounded-xl bg-white border border-[#D6D1C7] flex items-center justify-center text-xs active:scale-95 transition">
             🔊
           </button>
         </div>
 
         <div class="text-center">
-          <h1 class="text-base font-bold tracking-wide leading-tight">Palavrinha</h1>
-          <p id="mode-subtitle" class="text-xs text-[var(--muted-foreground)]">Solo • 6 tentativas</p>
+          <h1 class="text-base font-extrabold tracking-tight leading-none text-[#1E293B]">Palavrinha</h1>
+          <p id="mode-subtitle" class="text-[11px] text-[#64748B] mt-0.5">Solo • 6 tentativas</p>
         </div>
 
-        <div class="flex items-center gap-1.5">
-          <button id="btn-hint" title="Usar dica (1 por partida)" class="h-8 px-2.5 rounded-xl bg-[#EDE9FE] text-[#5B21B6] border border-[#DDD6FE] text-xs font-semibold hover:opacity-90 active:scale-95 transition">
+        <div class="flex items-center gap-1">
+          <button id="btn-hint" title="Usar dica (1 por partida)" class="h-8 px-2.5 rounded-xl bg-[#EDE9FE] text-[#5B21B6] border border-[#DDD6FE] text-xs font-semibold active:scale-95 transition">
             💡 Dica
           </button>
-          <button id="btn-stats" title="Estatísticas" class="w-8 h-8 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-xs hover:opacity-80 active:scale-95 transition">
+          <button id="btn-stats" title="Estatísticas" class="w-8 h-8 rounded-xl bg-white border border-[#D6D1C7] flex items-center justify-center text-xs active:scale-95 transition">
             📊
           </button>
         </div>
       </div>
 
       <!-- Seletor de Modos -->
-      <nav id="mode-selector" class="flex items-center justify-center gap-1 overflow-x-auto pb-0.5">
-        <button data-mode="solo" class="mode-btn px-2.5 py-1 rounded-full text-xs font-semibold border transition">Solo</button>
-        <button data-mode="dueto" class="mode-btn px-2.5 py-1 rounded-full text-xs font-semibold border transition">Dueto</button>
-        <button data-mode="trio" class="mode-btn px-2.5 py-1 rounded-full text-xs font-semibold border transition">Trio</button>
-        <button data-mode="quarteto" class="mode-btn px-2.5 py-1 rounded-full text-xs font-semibold border transition">Quarteto</button>
-        <button data-mode="hexa" class="mode-btn px-2.5 py-1 rounded-full text-xs font-semibold border transition">Hexa</button>
+      <nav id="mode-selector" class="flex items-center justify-center gap-1">
+        <button data-mode="solo" class="mode-btn">Solo</button>
+        <button data-mode="dueto" class="mode-btn">Dueto</button>
+        <button data-mode="trio" class="mode-btn">Trio</button>
+        <button data-mode="quarteto" class="mode-btn">Quarteto</button>
+        <button data-mode="hexa" class="mode-btn">Hexa</button>
       </nav>
-
-      <!-- Barra de atalho rápida para modos múltiplos -->
-      <div id="board-pills" class="hidden items-center justify-center gap-1.5 pt-0.5"></div>
     </header>
 
-    <!-- Mensagem flutuante (Toast) -->
+    <!-- Mensagem flutuante (Toast verdinho claro) -->
     <div class="shrink-0 h-6 flex items-center justify-center">
-      <div id="toast" class="opacity-0 transition-opacity duration-200 px-3 py-0.5 rounded-full text-xs font-medium bg-[#1E293B] text-white shadow-sm pointer-events-none">
+      <div id="toast" class="opacity-0 transition-opacity duration-200 px-3.5 py-1 rounded-full text-xs font-semibold bg-[#D1FAE5] text-[#065F46] border border-[#6EE7B7] shadow-sm pointer-events-none">
         Mensagem
       </div>
     </div>
 
-    <!-- Área dos Tabuleiros -->
-    <main id="boards-scroll" class="flex-1 min-h-0 overflow-y-auto flex flex-col items-center justify-start py-1">
-      <div id="boards-container" class="w-full"></div>
+    <!-- Área dos Tabuleiros (dimensionada para caber na tela) -->
+    <main class="flex-1 min-h-0 flex flex-col items-center justify-center overflow-hidden">
+      <div id="boards-container" class="w-full h-full flex items-center justify-center"></div>
 
       <!-- Barra pós-jogo -->
-      <div id="post-game" class="hidden mt-3 mb-2 flex items-center justify-center">
-        <button id="btn-new-game" class="px-5 py-2.5 rounded-2xl bg-[#A7F3D0] text-[#064E3B] border border-[#6EE7B7] text-xs sm:text-sm font-semibold shadow-sm hover:opacity-90 active:scale-95 transition">
-          Jogar próxima partida ✨
+      <div id="post-game" class="hidden shrink-0 mt-1.5 flex items-center justify-center gap-2">
+        <button id="btn-share" class="px-3.5 py-2 rounded-xl bg-white text-[#1E293B] border border-[#CBD5E1] text-xs font-semibold shadow-sm active:scale-95 transition">
+          Copiar resultado 📋
+        </button>
+        <button id="btn-new-game" class="px-4 py-2 rounded-xl bg-[#A7F3D0] text-[#064E3B] border border-[#34D399] text-xs font-bold shadow-sm active:scale-95 transition">
+          Próxima partida ✨
         </button>
       </div>
     </main>
 
-    <!-- Teclado Virtual -->
-    <footer class="shrink-0 w-full pt-1 pb-1">
-      <div id="keyboard" class="flex flex-col gap-1.5 select-none"></div>
+    <!-- Teclado Virtual (ENVIAR na direita!) -->
+    <footer class="shrink-0 w-full pt-0.5">
+      <div id="keyboard" class="flex flex-col gap-1 select-none"></div>
     </footer>
   </div>
 
+  <!-- Modal: Zoom de tabuleiro (útil no Hexa/Quarteto ao tocar em um tabuleiro) -->
+  <div id="modal-zoom" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
+    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-2xl max-w-xs w-full p-4 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h2 id="zoom-title" class="text-sm font-bold text-[#1E293B]">Tabuleiro #1</h2>
+        <button data-close="modal-zoom" class="w-7 h-7 rounded-lg bg-white border border-[#D6D1C7] text-xs">✕</button>
+      </div>
+      <div id="zoom-content" class="grid gap-1.5"></div>
+    </div>
+  </div>
+
   <!-- Modal: Como Jogar -->
-  <div id="modal-help" class="fixed inset-0 bg-black/40 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-sm w-full p-5 space-y-3.5 shadow-xl">
+  <div id="modal-help" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
+    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-2xl max-w-sm w-full p-5 space-y-3.5 shadow-xl">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-bold">Como jogar</h2>
-        <button data-close="modal-help" class="w-8 h-8 rounded-lg hover:bg-[var(--background)] text-sm">✕</button>
+        <button data-close="modal-help" class="w-8 h-8 rounded-lg bg-white border border-[#D6D1C7] text-sm">✕</button>
       </div>
-      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+      <p class="text-xs text-[#475569] leading-relaxed">
         Escolha o modo no topo (<strong>Solo, Dueto, Trio, Quarteto ou Hexa</strong>). Cada palavra enviada vale para <strong>todos os tabuleiros ao mesmo tempo</strong>!
       </p>
       <div class="space-y-2 text-xs">
         <div class="flex items-center gap-3">
           <div class="w-8 h-8 rounded-lg tile-correct border-2 flex items-center justify-center font-bold text-xs shrink-0">P</div>
-          <span class="text-[var(--muted-foreground)]">Letra na <strong>posição certa</strong>.</span>
+          <span class="text-[#475569]">Letra na <strong>posição certa</strong>.</span>
         </div>
         <div class="flex items-center gap-3">
           <div class="w-8 h-8 rounded-lg tile-present border-2 flex items-center justify-center font-bold text-xs shrink-0">A</div>
-          <span class="text-[var(--muted-foreground)]">Letra existe em <strong>outra posição</strong>.</span>
+          <span class="text-[#475569]">Letra existe em <strong>outra posição</strong>.</span>
         </div>
         <div class="flex items-center gap-3">
           <div class="w-8 h-8 rounded-lg tile-absent border-2 flex items-center justify-center font-bold text-xs shrink-0">Z</div>
-          <span class="text-[var(--muted-foreground)]">Letra <strong>não existe</strong> na palavra.</span>
+          <span class="text-[#475569]">Letra <strong>não existe</strong> na palavra.</span>
         </div>
       </div>
-      <p class="text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)] leading-relaxed">
-        Nos modos múltiplos, as <strong>barrinhas coloridas embaixo de cada tecla</strong> mostram o status da letra em cada tabuleiro.
+      <p class="text-xs text-[#64748B] pt-2 border-t border-[#D6D1C7] leading-relaxed">
+        Dica: nos modos múltiplos, toque em qualquer tabuleiro para vê-lo ampliado!
       </p>
     </div>
   </div>
 
   <!-- Modal: Estatísticas -->
-  <div id="modal-stats" class="fixed inset-0 bg-black/40 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
+  <div id="modal-stats" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
+    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-bold">Suas Estatísticas</h2>
-        <button data-close="modal-stats" class="w-8 h-8 rounded-lg hover:bg-[var(--background)] text-sm">✕</button>
+        <button data-close="modal-stats" class="w-8 h-8 rounded-lg bg-white border border-[#D6D1C7] text-sm">✕</button>
       </div>
       <div class="grid grid-cols-4 gap-2 text-center">
-        <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+        <div class="p-2.5 rounded-xl bg-white border border-[#D6D1C7]">
           <div id="stat-played" class="text-lg font-bold">0</div>
-          <div class="text-xs text-[var(--muted-foreground)]">Jogos</div>
+          <div class="text-xs text-[#64748B]">Jogos</div>
         </div>
-        <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+        <div class="p-2.5 rounded-xl bg-white border border-[#D6D1C7]">
           <div id="stat-winrate" class="text-lg font-bold">0%</div>
-          <div class="text-xs text-[var(--muted-foreground)]">Vitórias</div>
+          <div class="text-xs text-[#64748B]">Vitórias</div>
         </div>
-        <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+        <div class="p-2.5 rounded-xl bg-white border border-[#D6D1C7]">
           <div id="stat-streak" class="text-lg font-bold">0</div>
-          <div class="text-xs text-[var(--muted-foreground)]">Sequência</div>
+          <div class="text-xs text-[#64748B]">Sequência</div>
         </div>
-        <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+        <div class="p-2.5 rounded-xl bg-white border border-[#D6D1C7]">
           <div id="stat-best" class="text-lg font-bold">0</div>
-          <div class="text-xs text-[var(--muted-foreground)]">Recorde</div>
+          <div class="text-xs text-[#64748B]">Recorde</div>
         </div>
       </div>
-      <button id="btn-reset-stats" class="w-full py-2 rounded-xl border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:opacity-80 transition">
+      <button id="btn-reset-stats" class="w-full py-2 rounded-xl bg-white border border-[#D6D1C7] text-xs text-[#64748B] hover:opacity-80 transition">
         Zerar estatísticas
       </button>
     </div>
@@ -247,100 +282,103 @@
 
   <script>
     const MODES = {
-      solo:     { label: "Solo",     boards: 1, attempts: 6 },
-      dueto:    { label: "Dueto",    boards: 2, attempts: 7 },
-      trio:     { label: "Trio",     boards: 3, attempts: 8 },
-      quarteto: { label: "Quarteto", boards: 4, attempts: 9 },
-      hexa:     { label: "Hexa",     boards: 6, attempts: 11 }
+      solo:     { label: "Solo",     boards: 1, attempts: 6,  cols: 1, rows: 1 },
+      dueto:    { label: "Dueto",    boards: 2, attempts: 7,  cols: 2, rows: 1 },
+      trio:     { label: "Trio",     boards: 3, attempts: 8,  cols: 3, rows: 1 },
+      quarteto: { label: "Quarteto", boards: 4, attempts: 9,  cols: 2, rows: 2 },
+      hexa:     { label: "Hexa",     boards: 6, attempts: 11, cols: 3, rows: 2 }
     };
 
     const SECRET_WORDS = [
-      "TERMO", "LIVRO", "PRAIA", "NUVEM", "SONHO", "FLORE", "PEDRA", "VENTO",
-      "NOITE", "CLARO", "CALMA", "BRISA", "DOCES", "SORRI", "TEMPO", "FOLHA",
-      "CHUVA", "VERDE", "CORAL", "MUNDO", "PORTA", "CASAL", "AMIGO", "FESTA",
-      "CARTA", "PENSE", "LUZES", "RITMO", "CANTO", "SALTO", "FELIZ", "SABOR",
-      "TRIGO", "AROMA", "CHAVE", "DADOS", "ETAPA", "FORCA", "GRATO", "HONRA",
-      "IDEIA", "JOVEM", "LAPIS", "MAGIA", "NOBRE", "OLHAR", "PLANO", "QUASE",
-      "REGRA", "SENHA", "TARDE", "UNIAO", "VALOR", "ZEBRA", "PRATO", "TIGRE",
-      "NAVIO", "BARCO", "LINHA", "PONTE", "TORRE", "CAMPO", "MONTE", "SERRA",
-      "PRAZO", "TEXTO", "AUDIO", "VIDEO", "JOGOS", "NIVEL", "BONUS", "FAZER"
+      "TERMO", "LIVRO", "PRAIA", "NUVEM", "SONHO", "PEDRA", "VENTO", "NOITE",
+      "CLARO", "CALMA", "BRISA", "DOCES", "TEMPO", "FOLHA", "CHUVA", "VERDE",
+      "CORAL", "MUNDO", "PORTA", "CASAL", "AMIGO", "FESTA", "CARTA", "LUZES",
+      "RITMO", "CANTO", "SALTO", "FELIZ", "SABOR", "TRIGO", "AROMA", "CHAVE",
+      "DADOS", "ETAPA", "FORCA", "GRATO", "HONRA", "IDEIA", "JOVEM", "LAPIS",
+      "MAGIA", "NOBRE", "OLHAR", "PLANO", "QUASE", "REGRA", "SENHA", "TARDE",
+      "UNIAO", "VALOR", "ZEBRA", "PRATO", "TIGRE", "NAVIO", "BARCO", "LINHA",
+      "PONTE", "TORRE", "CAMPO", "MONTE", "SERRA", "PRAZO", "TEXTO", "AUDIO",
+      "VIDEO", "JOGOS", "NIVEL", "BONUS", "FAZER", "TERRA", "AREIA", "FLORA"
     ];
 
     const EXTRA_VALID = [
       "ABRIR", "ACASO", "ACIMA", "AGORA", "AINDA", "ALUNO", "AMBAS", "ANDAR",
-      "ANTES", "AREIA", "ARTES", "ASSIM", "ATRAS", "AULAS", "AUTOR", "AVIAO",
-      "BAIXO", "BALAO", "BANCO", "BANDA", "BARRA", "BEBER", "BEIJO", "BELOS",
-      "BICHO", "BLOCO", "BOLSA", "BOMBA", "BORDA", "BRACO", "BREVE", "BRUXA",
-      "BUSCA", "CABRA", "CACAU", "CAIXA", "CALOR", "CAMAS", "CANAL", "CARRO",
-      "CASAS", "CAUSA", "CEDER", "CERCA", "CERTO", "CESTA", "CHEFE", "CHEIO",
-      "CINCO", "CINZA", "COBRA", "COISA", "COMER", "CONTA", "CORPO", "CORTE",
-      "COSTA", "COURO", "CRISE", "CULPA", "CURTO", "DANCA", "DEDOS", "DEIXA",
-      "DENTE", "DESDE", "DEVER", "DICAS", "DISCO", "DIZER", "DOBRO", "DRAMA",
-      "DUPLA", "DUROU", "ELITE", "ENTAO", "ENTRE", "ENVIO", "ERRAR", "ESTAR",
-      "EXATO", "FALAR", "FALHA", "FALTA", "FASES", "FEIRA", "FERRO", "FICAR",
-      "FILHA", "FILHO", "FILME", "FINAL", "FIRME", "FLORA", "FOCAR", "FOGOS",
-      "FONTE", "FORMA", "FORTE", "FRACO", "FRASE", "FREIO", "FRUTA", "FUGIR",
-      "FUNDO", "GANHO", "GARFO", "GASTO", "GELAR", "GENTE", "GERAL", "GIRAR",
-      "GLOBO", "GOLPE", "GOSTO", "GRADE", "GRAMA", "GRAVE", "GRUPO", "GUIA",
-      "HAVER", "HORAS", "HOTEL", "HUMOR", "IDADE", "IGUAL", "ILHAS", "INDIO",
-      "IRMAO", "JANTA", "JARDIM", "JOGAR", "JUIZO", "JUNHO", "JULHO", "JUNTO",
-      "LADOS", "LAGOA", "LANCA", "LARGO", "LATIM", "LAVAR", "LAZER", "LEGAL",
-      "LEITE", "LENTO", "LENDA", "LEVAR", "LIMAO", "LIMPO", "LINDO", "LISTA",
-      "LIVRE", "LOCAL", "LONGE", "LOTAR", "LOUCO", "LUGAR", "LUTAR", "MACIO",
-      "MAIOR", "MALAS", "MAMAE", "MANDA", "MANGA", "MANHA", "MANSO", "MAPAS",
-      "MARCA", "MARCO", "MASSA", "MATAR", "MEDIR", "MEIAS", "MEIGO", "MELAO",
-      "MENOR", "MENOS", "MENTE", "MESAS", "MESMO", "METAL", "METRO", "MIDIA",
-      "MILHO", "MINHA", "MIOLO", "MIRAR", "MISSA", "MODAS", "MOEDA", "MOLHO",
-      "MORAR", "MORRO", "MORTE", "MOSCA", "MOTOR", "MOVER", "MUITO", "MURAL",
-      "MUSEU", "MUSGO", "NACAO", "NADAR", "NARIZ", "NATAL", "NEGAR", "NERVO",
-      "NEVES", "NINHO", "NORTE", "NOSSO", "NOTAR", "NOVOS", "NUNCA", "OBRAS",
-      "OBVIO", "OESTE", "OLHOS", "OMBRO", "ONDAS", "ONTEM", "OPCAO", "ORDEM",
-      "ORGAO", "OSSOS", "OTIMO", "OURO", "OUTRO", "OUVIR", "PADRE", "PAGAR",
-      "PALCO", "PALHA", "PALMA", "PANOS", "PAPAI", "PAPEL", "PARAR", "PARDO",
-      "PARTE", "PASSO", "PASTA", "PATAS", "PATIO", "PAUSA", "PAVAO", "PECAS",
-      "PEDIR", "PEGAR", "PEITO", "PEIXE", "PELOS", "PENAL", "PENAS", "PERDA",
-      "PERTO", "PESAR", "PESCA", "PIADA", "PIANO", "PICAR", "PILHA", "PINGO",
-      "PINTO", "PISTA", "PLACA", "PLENA", "PLENO", "POBRE", "PODER", "POEMA",
-      "POETA", "POLAR", "POLPA", "POMAR", "PONTO", "PORCO", "POREM", "PORTO",
-      "POSSE", "POSTE", "POUCO", "PRACA", "PRATA", "PRECO", "PREGO", "PRESA",
-      "PRESO", "PRETO", "PRIMA", "PRIMO", "PROSA", "PROVA", "PUDER", "PULAR",
-      "PULSO", "PUNHO", "PURO", "QUAIS", "QUEDA", "QUERO", "QUILO", "QUINA",
-      "RADIO", "RAIVA", "RAMOS", "RAPAZ", "RAZAO", "REAIS", "RECEM", "REDES",
-      "REGAR", "REINO", "REMAR", "RENDA", "RESTO", "REZAR", "RICOS", "RISCO",
-      "ROCHA", "RODAR", "ROLAR", "ROMBO", "ROSAS", "ROSTO", "ROUPA", "RUAS",
-      "RUIDO", "RUINS", "RURAL", "SABER", "SACAR", "SAIDA", "SALAS", "SALDO",
-      "SALSA", "SALVO", "SAMBA", "SANTO", "SAPOS", "SAUDE", "SECAR", "SEDAS",
-      "SEGUE", "SEIOS", "SEITA", "SELVA", "SENDO", "SENSO", "SERIA", "SERIO",
-      "SERVE", "SETOR", "SEXTA", "SEXTO", "SIGLA", "SINAL", "SINTO", "SITIO",
-      "SOBRA", "SOBRE", "SOCIO", "SOFRE", "SOLAR", "SOLOS", "SOLTA", "SOLTO",
-      "SOMAR", "SOMOS", "SOPRO", "SORTE", "SUAVE", "SUBIR", "SUCOS", "SUJOS",
-      "SUMIR", "SUPER", "SURDO", "SURGE", "SUSTO", "TABUA", "TACOS", "TALCO",
-      "TAMPA", "TANGO", "TANTO", "TAPAR", "TAXAS", "TECLA", "TELAS", "TELHA",
-      "TEMAS", "TEMER", "TENIS", "TENSO", "TENTA", "TERCA", "TERCO", "TERRA",
-      "TESTE", "TINTA", "TINTO", "TIPOS", "TIRAR", "TITIO", "TOCAR", "TODOS",
-      "TOMAR", "TONTO", "TOQUE", "TORNA", "TORTA", "TORTO", "TOSSE", "TOTAL",
-      "TRAJE", "TRAMA", "TRECO", "TREINO", "TREZE", "TRIBO", "TROCA", "TRONO",
-      "TROPA", "TURMA", "TURNO", "UNICA", "UNICO", "UNIR", "USADA", "USADO",
-      "USINA", "UTEIS", "VACAS", "VAGAR", "VALER", "VALSA", "VAMOS", "VAPOR",
-      "VARAL", "VASOS", "VAZIO", "VEIAS", "VELAS", "VELHA", "VELHO", "VENDA",
-      "VENHO", "VERAO", "VERBO", "VERSO", "VESTE", "VEZES", "VIAJA", "VIDAS",
-      "VIDRO", "VIGOR", "VILAO", "VINDA", "VINDO", "VINHO", "VINTE", "VIRAR",
-      "VISAO", "VISTA", "VISTO", "VITAL", "VIVER", "VIVOS", "VOAR", "VOCES",
-      "VOLTA", "VOTAR", "VOTOS", "VULTO", "XAMPU", "ZELAR", "ZERAR", "ZINCO",
-      "ZONAS", "ZUNIR"
+      "ANTES", "ARTES", "ASSIM", "ATRAS", "AULAS", "AUTOR", "AVIAO", "BAIXO",
+      "BALAO", "BANCO", "BANDA", "BARRA", "BEBER", "BEIJO", "BELOS", "BICHO",
+      "BLOCO", "BOLSA", "BOMBA", "BORDA", "BRACO", "BREVE", "BRUXA", "BUSCA",
+      "CABRA", "CACAU", "CAIXA", "CALOR", "CAMAS", "CANAL", "CARRO", "CASAS",
+      "CAUSA", "CEDER", "CERCA", "CERTO", "CESTA", "CHEFE", "CHEIO", "CINCO",
+      "CINZA", "COBRA", "COISA", "COMER", "CONTA", "CORPO", "CORTE", "COSTA",
+      "COURO", "CRISE", "CULPA", "CURTO", "DANCA", "DEDOS", "DEIXA", "DENTE",
+      "DESDE", "DEVER", "DICAS", "DISCO", "DIZER", "DOBRO", "DRAMA", "DUPLA",
+      "DUROU", "ELITE", "ENTAO", "ENTRE", "ENVIO", "ERRAR", "ESTAR", "EXATO",
+      "FALAR", "FALHA", "FALTA", "FASES", "FEIRA", "FERRO", "FICAR", "FILHA",
+      "FILHO", "FILME", "FINAL", "FIRME", "FOCAR", "FOGOS", "FONTE", "FORMA",
+      "FORTE", "FRACO", "FRASE", "FREIO", "FRUTA", "FUGIR", "FUNDO", "GANHO",
+      "GARFO", "GASTO", "GELAR", "GENTE", "GERAL", "GIRAR", "GLOBO", "GOLPE",
+      "GOSTO", "GRADE", "GRAMA", "GRAVE", "GRUPO", "HAVER", "HORAS", "HOTEL",
+      "HUMOR", "IDADE", "IGUAL", "ILHAS", "INDIO", "IRMAO", "JANTA", "JOGAR",
+      "JUIZO", "JUNHO", "JULHO", "JUNTO", "LADOS", "LAGOA", "LANCA", "LARGO",
+      "LATIM", "LAVAR", "LAZER", "LEGAL", "LEITE", "LENTO", "LENDA", "LEVAR",
+      "LIMAO", "LIMPO", "LINDO", "LISTA", "LIVRE", "LOCAL", "LONGE", "LOTAR",
+      "LOUCO", "LUGAR", "LUTAR", "MACIO", "MAIOR", "MALAS", "MAMAE", "MANDA",
+      "MANGA", "MANHA", "MANSO", "MAPAS", "MARCA", "MARCO", "MASSA", "MATAR",
+      "MEDIR", "MEIAS", "MEIGO", "MELAO", "MENOR", "MENOS", "MENTE", "MESAS",
+      "MESMO", "METAL", "METRO", "MIDIA", "MILHO", "MINHA", "MIOLO", "MIRAR",
+      "MISSA", "MODAS", "MOEDA", "MOLHO", "MORAR", "MORRO", "MORTE", "MOSCA",
+      "MOTOR", "MOVER", "MUITO", "MURAL", "MUSEU", "MUSGO", "NACAO", "NADAR",
+      "NARIZ", "NATAL", "NEGAR", "NERVO", "NEVES", "NINHO", "NORTE", "NOSSO",
+      "NOTAR", "NOVOS", "NUNCA", "OBRAS", "OBVIO", "OESTE", "OLHOS", "OMBRO",
+      "ONDAS", "ONTEM", "OPCAO", "ORDEM", "ORGAO", "OSSOS", "OTIMO", "OURO",
+      "OUTRO", "OUVIR", "PADRE", "PAGAR", "PALCO", "PALHA", "PALMA", "PANOS",
+      "PAPAI", "PAPEL", "PARAR", "PARDO", "PARTE", "PASSO", "PASTA", "PATAS",
+      "PATIO", "PAUSA", "PAVAO", "PECAS", "PEDIR", "PEGAR", "PEITO", "PEIXE",
+      "PELOS", "PENAL", "PENAS", "PERDA", "PERTO", "PESAR", "PESCA", "PIADA",
+      "PIANO", "PICAR", "PILHA", "PINGO", "PINTO", "PISTA", "PLACA", "PLENA",
+      "PLENO", "POBRE", "PODER", "POEMA", "POETA", "POLAR", "POLPA", "POMAR",
+      "PONTO", "PORCO", "POREM", "PORTO", "POSSE", "POSTE", "POUCO", "PRACA",
+      "PRATA", "PRECO", "PREGO", "PRESA", "PRESO", "PRETO", "PRIMA", "PRIMO",
+      "PROSA", "PROVA", "PUDER", "PULAR", "PULSO", "PUNHO", "PURO", "QUAIS",
+      "QUEDA", "QUERO", "QUILO", "QUINA", "RADIO", "RAIVA", "RAMOS", "RAPAZ",
+      "RAZAO", "REAIS", "RECEM", "REDES", "REGAR", "REINO", "REMAR", "RENDA",
+      "RESTO", "REZAR", "RICOS", "RISCO", "ROCHA", "RODAR", "ROLAR", "ROMBO",
+      "ROSAS", "ROSTO", "ROUPA", "RUAS", "RUIDO", "RUINS", "RURAL", "SABER",
+      "SACAR", "SAIDA", "SALAS", "SALDO", "SALSA", "SALVO", "SAMBA", "SANTO",
+      "SAPOS", "SAUDE", "SECAR", "SEDAS", "SEGUE", "SEIOS", "SEITA", "SELVA",
+      "SENDO", "SENSO", "SERIA", "SERIO", "SERVE", "SETOR", "SEXTA", "SEXTO",
+      "SIGLA", "SINAL", "SINTO", "SITIO", "SOBRA", "SOBRE", "SOCIO", "SOFRE",
+      "SOLAR", "SOLOS", "SOLTA", "SOLTO", "SOMAR", "SOMOS", "SOPRO", "SORTE",
+      "SUAVE", "SUBIR", "SUCOS", "SUJOS", "SUMIR", "SUPER", "SURDO", "SURGE",
+      "SUSTO", "TABUA", "TACOS", "TALCO", "TAMPA", "TANGO", "TANTO", "TAPAR",
+      "TAXAS", "TECLA", "TELAS", "TELHA", "TEMAS", "TEMER", "TENIS", "TENSO",
+      "TENTA", "TERCA", "TERCO", "TESTE", "TINTA", "TINTO", "TIPOS", "TIRAR",
+      "TITIO", "TOCAR", "TODOS", "TOMAR", "TONTO", "TOQUE", "TORNA", "TORTA",
+      "TORTO", "TOSSE", "TOTAL", "TRAJE", "TRAMA", "TRECO", "TREZE", "TRIBO",
+      "TROCA", "TRONO", "TROPA", "TURMA", "TURNO", "UNICA", "UNICO", "UNIR",
+      "USADA", "USADO", "USINA", "UTEIS", "VACAS", "VAGAR", "VALER", "VALSA",
+      "VAMOS", "VAPOR", "VARAL", "VASOS", "VAZIO", "VEIAS", "VELAS", "VELHA",
+      "VELHO", "VENDA", "VENHO", "VERAO", "VERBO", "VERSO", "VESTE", "VEZES",
+      "VIAJA", "VIDAS", "VIDRO", "VIGOR", "VILAO", "VINDA", "VINDO", "VINHO",
+      "VINTE", "VIRAR", "VISAO", "VISTA", "VISTO", "VITAL", "VIVER", "VIVOS",
+      "VOAR", "VOCES", "VOLTA", "VOTAR", "VOTOS", "VULTO", "XAMPU", "ZELAR",
+      "ZERAR", "ZINCO", "ZONAS", "ZUNIR", "AGUA", "AMOR", "ANJOS", "ANTES",
+      "BATER", "BRUTO", "CARNE", "CHATO", "CHORO", "CORES", "DORES", "FUGAS",
+      "GANAS", "GATOS", "PATOS", "RATOS", "MATOS", "VASCO", "VIDA", "SONOS"
     ].filter(w => w.length === 5);
 
     const VALID_WORDS = new Set([...SECRET_WORDS, ...EXTRA_VALID]);
 
+    // Teclado com ⌫ no fim da 2ª linha e ENVIAR no lado DIREITO da 3ª linha
     const KEYBOARD_ROWS = [
       ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
-      ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
-      ["ENTER", "Z", "X", "C", "V", "B", "N", "M", "⌫"]
+      ["A", "S", "D", "F", "G", "H", "J", "K", "L", "⌫"],
+      ["Z", "X", "C", "V", "B", "N", "M", "ENTER"]
     ];
 
     let currentMode = "solo";
     let secrets = [];
     let solved = [];
+    let guessesHistory = []; // para zoom e compartilhamento
     let currentRow = 0;
     let currentCol = 0;
     let currentGuess = ["", "", "", "", ""];
@@ -391,7 +429,7 @@
     }
 
     let toastTimer = null;
-    function showToast(msg, ms = 1900) {
+    function showToast(msg, ms = 2000) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.remove("opacity-0");
@@ -416,38 +454,11 @@
       document.querySelectorAll(".mode-btn").forEach((btn) => {
         const active = btn.dataset.mode === currentMode;
         btn.className = active
-          ? "mode-btn px-2.5 py-1 rounded-full text-xs font-semibold border bg-[#A7F3D0] text-[#064E3B] border-[#6EE7B7] shadow-sm transition"
-          : "mode-btn px-2.5 py-1 rounded-full text-xs font-semibold border bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:opacity-80 transition";
+          ? "mode-btn px-2.5 py-1 rounded-full text-xs font-bold border bg-[#A7F3D0] text-[#064E3B] border-[#34D399] shadow-sm transition"
+          : "mode-btn px-2.5 py-1 rounded-full text-xs font-semibold border bg-white text-[#64748B] border-[#D6D1C7] active:scale-95 transition";
       });
       const cfg = MODES[currentMode];
       document.getElementById("mode-subtitle").textContent = `${cfg.label} • ${cfg.attempts} tentativas`;
-    }
-
-    function renderBoardPills() {
-      const cfg = MODES[currentMode];
-      const pillsEl = document.getElementById("board-pills");
-      if (cfg.boards <= 1) {
-        pillsEl.classList.add("hidden");
-        pillsEl.classList.remove("flex");
-        pillsEl.innerHTML = "";
-        return;
-      }
-      pillsEl.classList.remove("hidden");
-      pillsEl.classList.add("flex");
-      pillsEl.innerHTML = "";
-      for (let b = 0; b < cfg.boards; b++) {
-        const pill = document.createElement("button");
-        pill.id = `pill-${b}`;
-        pill.className = solved[b]
-          ? "px-2 py-0.5 rounded-full text-xs font-semibold bg-[#A7F3D0] text-[#064E3B] border border-[#6EE7B7]"
-          : "px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)]";
-        pill.textContent = solved[b] ? `#${b + 1} ✅` : `#${b + 1}`;
-        pill.addEventListener("click", () => {
-          const target = document.getElementById(`board-wrap-${b}`);
-          if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
-        });
-        pillsEl.appendChild(pill);
-      }
     }
 
     function initGame(mode = currentMode) {
@@ -455,6 +466,7 @@
       const cfg = MODES[currentMode];
       secrets = pickDistinctSecrets(cfg.boards);
       solved = Array(cfg.boards).fill(false);
+      guessesHistory = Array.from({ length: cfg.boards }, () => []);
       keyStates = Array.from({ length: cfg.boards }, () => ({}));
       currentRow = 0;
       currentCol = 0;
@@ -468,10 +480,9 @@
       hintBtn.classList.remove("opacity-40");
 
       updateModeButtons();
-      renderBoardPills();
       renderBoards();
+      highlightCurrentRow();
       renderKeyboard();
-      document.getElementById("boards-scroll").scrollTop = 0;
     }
 
     function renderBoards() {
@@ -479,48 +490,64 @@
       const container = document.getElementById("boards-container");
       container.innerHTML = "";
 
+      // Grade proporcional que cabe 100% na tela sem cortar nem deixar buraco
       if (cfg.boards === 1) {
-        container.className = "w-full max-w-[300px] mx-auto";
+        container.className = "w-full max-w-[310px] h-full flex items-center justify-center";
       } else {
-        container.className = "w-full grid grid-cols-2 gap-2.5";
+        container.className = "w-full h-full grid gap-1.5 items-stretch";
+        container.style.gridTemplateColumns = `repeat(${cfg.cols}, minmax(0, 1fr))`;
+        container.style.gridTemplateRows = `repeat(${cfg.rows}, minmax(0, 1fr))`;
       }
 
       const isCompact = cfg.boards > 1;
-      const isExtraCompact = cfg.boards >= 4;
+      const fontSizeClass =
+        cfg.boards === 1
+          ? "text-xl font-extrabold"
+          : cfg.boards === 2
+            ? "text-sm font-bold"
+            : cfg.boards <= 4
+              ? "text-xs font-bold"
+              : "text-[11px] font-bold";
 
       for (let b = 0; b < cfg.boards; b++) {
         const wrapper = document.createElement("div");
         wrapper.id = `board-wrap-${b}`;
         wrapper.className = isCompact
-          ? "p-2 rounded-2xl bg-[var(--card)]/70 border border-[var(--border)] transition-colors"
-          : "w-full";
+          ? "p-1.5 rounded-xl bg-[#F8F7F4] border border-[#D6D1C7] flex flex-col min-h-0 h-full transition-colors cursor-pointer"
+          : "w-full p-2.5 rounded-2xl bg-[#F8F7F4] border border-[#D6D1C7] shadow-sm";
 
         if (isCompact) {
+          wrapper.addEventListener("click", () => openZoomModal(b));
           const header = document.createElement("div");
-          header.className = "flex items-center justify-between mb-1.5 px-0.5";
+          header.className = "shrink-0 flex items-center justify-between mb-1 px-0.5";
           header.innerHTML = `
-            <span class="text-xs font-semibold text-[var(--muted-foreground)]">#${b + 1}</span>
-            <span id="badge-${b}" class="text-xs opacity-0 transition-opacity">✅</span>
+            <span class="text-[11px] font-bold text-[#64748B] leading-none">#${b + 1}</span>
+            <span id="badge-${b}" class="text-[11px] leading-none opacity-0 transition-opacity">✅</span>
           `;
           wrapper.appendChild(header);
         }
 
         const boardEl = document.createElement("div");
-        boardEl.className = "grid gap-1";
+        boardEl.className = isCompact
+          ? "flex-1 min-h-0 grid gap-[3px]"
+          : "grid gap-1.5";
+        if (isCompact) {
+          boardEl.style.gridTemplateRows = `repeat(${cfg.attempts}, minmax(0, 1fr))`;
+        }
 
         for (let r = 0; r < cfg.attempts; r++) {
           const rowEl = document.createElement("div");
           rowEl.id = `b${b}-row-${r}`;
-          rowEl.className = "grid grid-cols-5 gap-1";
+          rowEl.className = isCompact
+            ? "grid grid-cols-5 gap-[3px] min-h-0"
+            : "grid grid-cols-5 gap-1.5";
           for (let c = 0; c < 5; c++) {
             const tile = document.createElement("div");
             tile.id = `b${b}-tile-${r}-${c}`;
-            const sizeClass = !isCompact
-              ? "aspect-square rounded-2xl border-2 text-xl"
-              : isExtraCompact
-                ? "h-7 rounded-lg border text-xs"
-                : "h-8 rounded-xl border text-sm";
-            tile.className = `${sizeClass} tile-empty flex items-center justify-center font-bold tracking-wider transition-colors`;
+            const shapeClass = isCompact
+              ? "h-full w-full rounded-[6px] border"
+              : "aspect-square rounded-xl border-2";
+            tile.className = `${shapeClass} ${fontSizeClass} tile-empty flex items-center justify-center tracking-wider transition-colors`;
             rowEl.appendChild(tile);
           }
           boardEl.appendChild(rowEl);
@@ -528,6 +555,21 @@
 
         wrapper.appendChild(boardEl);
         container.appendChild(wrapper);
+      }
+    }
+
+    function highlightCurrentRow() {
+      if (gameOver) return;
+      const numBoards = MODES[currentMode].boards;
+      for (let b = 0; b < numBoards; b++) {
+        if (solved[b]) continue;
+        for (let c = 0; c < 5; c++) {
+          const tile = document.getElementById(`b${b}-tile-${currentRow}-${c}`);
+          if (tile && tile.classList.contains("tile-empty")) {
+            tile.classList.remove("tile-empty");
+            tile.classList.add("tile-row-current");
+          }
+        }
       }
     }
 
@@ -542,24 +584,30 @@
         row.forEach((key) => {
           const btn = document.createElement("button");
           btn.dataset.key = key;
-          const isWide = key === "ENTER" || key === "⌫";
-          btn.className = `${
-            isWide ? "px-2.5 text-xs" : "flex-1 max-w-[38px] text-sm"
-          } h-11 rounded-xl font-semibold flex flex-col items-center justify-center active:scale-95 transition relative overflow-hidden key-default`;
+          const isEnter = key === "ENTER";
+          const isBack = key === "⌫";
+          const baseColor = isEnter ? "key-enter" : isBack ? "key-backspace" : "key-default";
+          const widthClass = isEnter
+            ? "px-3 text-xs font-bold"
+            : isBack
+              ? "px-2.5 text-sm font-bold"
+              : "flex-1 max-w-[38px] text-sm font-semibold";
+
+          btn.className = `${widthClass} h-11 rounded-xl flex flex-col items-center justify-center active:scale-95 transition relative overflow-hidden ${baseColor}`;
 
           const label = document.createElement("span");
-          label.textContent = key === "ENTER" ? "ENVIAR" : key;
+          label.textContent = isEnter ? "ENVIAR" : key;
           label.className = "leading-none";
           btn.appendChild(label);
 
-          if (!isWide && numBoards > 1) {
+          if (!isEnter && !isBack && numBoards > 1) {
             const bar = document.createElement("div");
-            bar.className = "key-bars grid gap-0.5 w-4/5 mt-1";
+            bar.className = "grid gap-[2px] w-4/5 mt-1";
             bar.style.gridTemplateColumns = `repeat(${numBoards}, minmax(0, 1fr))`;
             for (let b = 0; b < numBoards; b++) {
               const seg = document.createElement("span");
               seg.dataset.board = b;
-              seg.className = "h-1 rounded-full seg-empty";
+              seg.className = "h-[3px] rounded-full seg-empty";
               bar.appendChild(seg);
             }
             btn.appendChild(bar);
@@ -612,7 +660,7 @@
             const tile = document.getElementById(`b${b}-tile-${currentRow}-${currentCol}`);
             tile.textContent = "";
             tile.classList.remove("tile-active", "animate-pop");
-            tile.classList.add("tile-empty");
+            tile.classList.add("tile-row-current");
           }
           playTone(280, 0.05);
         }
@@ -630,7 +678,7 @@
           if (solved[b]) continue;
           const tile = document.getElementById(`b${b}-tile-${currentRow}-${currentCol}`);
           tile.textContent = key;
-          tile.classList.remove("tile-empty");
+          tile.classList.remove("tile-empty", "tile-row-current");
           tile.classList.add("tile-active", "animate-pop");
         }
         currentCol++;
@@ -661,16 +709,17 @@
       for (let b = 0; b < cfg.boards; b++) {
         if (solved[b]) continue;
         const evaluation = evaluateGuess(guess, secrets[b]);
+        guessesHistory[b].push({ word: guess, eval: evaluation });
 
         evaluation.forEach((status, col) => {
           const tile = document.getElementById(`b${b}-tile-${rowToReveal}-${col}`);
           setTimeout(() => {
             tile.classList.add("animate-flip");
             setTimeout(() => {
-              tile.classList.remove("tile-active", "tile-empty");
+              tile.classList.remove("tile-active", "tile-empty", "tile-row-current");
               tile.classList.add(`tile-${status}`);
-            }, 200);
-          }, col * 75);
+            }, 190);
+          }, col * 70);
 
           const letter = guess[col];
           if (!keyStates[b][letter] || priority[status] > priority[keyStates[b][letter]]) {
@@ -683,19 +732,18 @@
           setTimeout(() => {
             const wrap = document.getElementById(`board-wrap-${b}`);
             if (cfg.boards > 1 && wrap) {
-              wrap.classList.add("border-[#6EE7B7]");
+              wrap.classList.add("border-[#34D399]", "bg-[#ECFDF5]");
               const badge = document.getElementById(`badge-${b}`);
               if (badge) badge.classList.remove("opacity-0");
             }
-            renderBoardPills();
             for (let c = 0; c < 5; c++) {
               document.getElementById(`b${b}-tile-${rowToReveal}-${c}`).classList.add("animate-win");
             }
-          }, 5 * 75 + 240);
+          }, 5 * 70 + 220);
         }
       }
 
-      const revealDuration = 5 * 75 + 260;
+      const revealDuration = 5 * 70 + 250;
       setTimeout(() => {
         updateKeyboardColors();
 
@@ -716,12 +764,13 @@
           stats.streak = 0;
           saveStats();
           const missed = secrets.filter((_, i) => !solved[i]).join(", ");
-          showToast(`Faltaram: ${missed}`, 4000);
+          showToast(`Faltaram: ${missed}`, 4200);
           document.getElementById("post-game").classList.remove("hidden");
         } else {
           currentRow++;
           currentCol = 0;
           currentGuess = ["", "", "", "", ""];
+          highlightCurrentRow();
         }
       }, revealDuration);
     }
@@ -758,6 +807,51 @@
         rowEl.classList.add("animate-shake");
       }
     }
+
+    function openZoomModal(boardIdx) {
+      const cfg = MODES[currentMode];
+      document.getElementById("zoom-title").textContent =
+        `Tabuleiro #${boardIdx + 1} ${solved[boardIdx] ? "✅" : ""}`;
+      const content = document.getElementById("zoom-content");
+      content.innerHTML = "";
+
+      const hist = guessesHistory[boardIdx];
+      for (let r = 0; r < cfg.attempts; r++) {
+        const rowEl = document.createElement("div");
+        rowEl.className = "grid grid-cols-5 gap-1.5";
+        const item = hist[r];
+        for (let c = 0; c < 5; c++) {
+          const tile = document.createElement("div");
+          const ch = item ? item.word[c] : (r === currentRow && !solved[boardIdx] ? currentGuess[c] : "");
+          const st = item ? `tile-${item.eval[c]}` : "tile-empty";
+          tile.className = `h-9 rounded-lg border ${st} flex items-center justify-center text-sm font-bold`;
+          tile.textContent = ch;
+          rowEl.appendChild(tile);
+        }
+        content.appendChild(rowEl);
+      }
+      openModal("modal-zoom");
+    }
+
+    document.getElementById("btn-share").addEventListener("click", async () => {
+      const cfg = MODES[currentMode];
+      const emojiMap = { correct: "🟩", present: "🟨", absent: "⬜" };
+      const wonCount = solved.filter(Boolean).length;
+      let text = `Palavrinha (${cfg.label}) — ${wonCount}/${cfg.boards}\n\n`;
+      if (cfg.boards === 1) {
+        text += guessesHistory[0]
+          .map(g => g.eval.map(e => emojiMap[e]).join(""))
+          .join("\n");
+      } else {
+        text += solved.map((ok, i) => `#${i + 1} ${ok ? "✅" : "❌"}`).join("  ");
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Resultado copiado!");
+      } catch (_) {
+        showToast("Não foi possível copiar");
+      }
+    });
 
     document.querySelectorAll(".mode-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
