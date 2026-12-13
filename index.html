@@ -10,17 +10,20 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./icon.svg" />
   <title>Palavrinha — Solo, Dueto, Trio, Quarteto e Hexa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="./words.js?v=10"></script>
+  <script src="./words.js?v=11"></script>
   <style>
     :root {
-      --bg-page: #EAE7E0;
-      --bg-card: #F8F7F4;
+      --bg-page: #EDEAE2;
+      --bg-card: #FAF9F6;
       --bg-tile: #FFFFFF;
-      --border-card: #D6D1C7;
+      --border-card: #DDD7CC;
       --border-tile: #CBD5E1;
-      --text-main: #1E293B;
+      --text-main: #0F172A;
       --text-muted: #64748B;
     }
 
@@ -35,9 +38,10 @@
       margin: 0;
       padding: 0;
       height: 100%;
-      background-color: var(--bg-page);
+      background: radial-gradient(circle at 50% 0%, #F4F1EA 0%, var(--bg-page) 70%);
       color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-variant-numeric: tabular-nums;
       overflow: hidden;
     }
 
@@ -68,31 +72,39 @@
       70% { transform: translateY(-2px); }
     }
 
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
     .animate-pop { animation: pop 0.13s ease-out; }
     .animate-shake { animation: shake 0.32s ease-in-out; }
     .animate-flip { animation: flipReveal 0.4s ease-in-out forwards; }
     .animate-win { animation: bounceWin 0.45s ease-in-out; }
+    .animate-sheet { animation: sheetUp 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
 
     /* Estados dos blocos em pastel relaxante */
     .tile-empty {
       background-color: var(--bg-tile);
-      border-color: var(--border-tile);
+      border-color: #D5DCE4;
       color: var(--text-main);
     }
     .tile-row-current {
       background-color: #FFFFFF;
       border-color: #94A3B8;
       color: var(--text-main);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     .tile-cursor {
-      border-color: #059669 !important;
-      box-shadow: inset 0 0 0 2px #10B981;
+      border-color: #10B981 !important;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22), inset 0 0 0 1.5px #10B981 !important;
       background-color: #ECFDF5 !important;
     }
     .tile-active {
       background-color: #FFFFFF;
-      border-color: #475569;
+      border-color: #334155;
       color: var(--text-main);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
     }
     .tile-correct {
       background-color: #A7F3D0;
@@ -110,24 +122,28 @@
       color: #334155;
     }
 
-    /* Teclas do teclado */
+    /* Teclas do teclado com tato de app nativo */
     .key-default {
       background-color: #FFFFFF;
       border: 1px solid #CBD5E1;
-      color: #1E293B;
-      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.08);
+      color: #0F172A;
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.09);
+    }
+    .key-default:active, .key-enter:active, .key-backspace:active {
+      transform: translateY(1px) scale(0.97);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.06);
     }
     .key-enter {
-      background-color: #A7F3D0;
-      border: 1px solid #34D399;
+      background-color: #6EE7B7;
+      border: 1px solid #10B981;
       color: #064E3B;
-      box-shadow: 0 1px 0 rgba(6, 78, 59, 0.14);
+      box-shadow: 0 2px 0 rgba(6, 95, 70, 0.18);
     }
     .key-backspace {
-      background-color: #F1F5F9;
+      background-color: #E2E8F0;
       border: 1px solid #CBD5E1;
       color: #334155;
-      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.08);
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.08);
     }
     .key-correct {
       background-color: #A7F3D0;
@@ -155,44 +171,50 @@
     .keyboard-safe-bottom {
       padding-bottom: calc(26px + env(safe-area-inset-bottom, 0px));
     }
+
+    .board-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.045);
+    }
   </style>
 </head>
 <body class="antialiased">
-  <div class="max-w-lg mx-auto h-[100dvh] flex flex-col justify-between px-2 pt-2 gap-1 overflow-hidden">
-    <!-- Cabeçalho compacto -->
-    <header class="shrink-0 space-y-1.5">
+  <div class="max-w-lg mx-auto h-[100dvh] flex flex-col justify-between px-2.5 pt-2.5 gap-1 overflow-hidden">
+    <!-- Cabeçalho estilo App Nativo -->
+    <header class="shrink-0 space-y-2">
       <div class="flex items-center justify-between">
-        <div class="flex items-center gap-1">
-          <button id="btn-help" title="Como jogar" class="w-8 h-8 rounded-xl bg-white border border-[#D6D1C7] flex items-center justify-center text-xs font-bold text-[#334155] active:scale-95 transition">
+        <div class="flex items-center gap-1.5">
+          <button id="btn-help" title="Como jogar" class="w-8 h-8 rounded-xl bg-white/95 border border-[#DDD7CC] shadow-sm flex items-center justify-center text-xs font-bold text-[#334155] active:scale-95 transition">
             ?
           </button>
-          <button id="btn-sound" title="Alternar som" class="w-8 h-8 rounded-xl bg-white border border-[#D6D1C7] flex items-center justify-center text-xs active:scale-95 transition">
+          <button id="btn-sound" title="Alternar som" class="w-8 h-8 rounded-xl bg-white/95 border border-[#DDD7CC] shadow-sm flex items-center justify-center text-xs active:scale-95 transition">
             🔊
           </button>
         </div>
 
         <div class="text-center">
           <div class="flex items-center justify-center gap-1.5">
-            <h1 class="text-base font-extrabold tracking-tight leading-none text-[#1E293B]">Palavrinha</h1>
-            <button id="btn-rank-pill" title="Ver seu Rank" class="px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] border border-[#FCD34D] text-[10px] font-bold leading-none active:scale-95 transition">
+            <h1 class="text-[17px] font-extrabold tracking-tight leading-none text-[#0F172A]">Palavrinha</h1>
+            <button id="btn-rank-pill" title="Ver seu Rank" class="px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] border border-[#FCD34D] shadow-sm text-[10px] font-bold leading-none active:scale-95 transition">
               🌱 0 pts
             </button>
           </div>
-          <p id="mode-subtitle" class="text-[11px] text-[#64748B] mt-0.5">Solo • 6 tentativas • v10</p>
+          <p id="mode-subtitle" class="text-[11px] font-medium text-[#64748B] mt-0.5">Solo • 6 tentativas • v11</p>
         </div>
 
-        <div class="flex items-center gap-1">
-          <button id="btn-hint" title="Usar dica (1 por partida)" class="h-8 px-2.5 rounded-xl bg-[#EDE9FE] text-[#5B21B6] border border-[#DDD6FE] text-xs font-semibold active:scale-95 transition">
+        <div class="flex items-center gap-1.5">
+          <button id="btn-hint" title="Usar dica (50% dos pontos)" class="h-8 px-2.5 rounded-xl bg-[#EDE9FE] text-[#5B21B6] border border-[#DDD6FE] shadow-sm text-xs font-bold active:scale-95 transition">
             💡 Dica
           </button>
-          <button id="btn-stats" title="Estatísticas e Rank" class="w-8 h-8 rounded-xl bg-white border border-[#D6D1C7] flex items-center justify-center text-xs active:scale-95 transition">
+          <button id="btn-stats" title="Rank & Comunidade" class="w-8 h-8 rounded-xl bg-white/95 border border-[#DDD7CC] shadow-sm flex items-center justify-center text-xs active:scale-95 transition">
             🏆
           </button>
         </div>
       </div>
 
-      <!-- Seletor de Modos -->
-      <nav id="mode-selector" class="flex items-center justify-center gap-1">
+      <!-- Segmented Control estilo iOS / Mobbin -->
+      <nav id="mode-selector" class="grid grid-cols-5 p-1 rounded-2xl bg-[#DFD9CE]/80 border border-[#D4CEC2] max-w-[360px] mx-auto">
         <button data-mode="solo" class="mode-btn">Solo</button>
         <button data-mode="dueto" class="mode-btn">Dueto</button>
         <button data-mode="trio" class="mode-btn">Trio</button>
@@ -233,8 +255,8 @@
   </div>
 
   <!-- Modal: Zoom (aberto apenas ao tocar no ícone 🔍 do cabeçalho do tabuleiro) -->
-  <div id="modal-zoom" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
-    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-2xl max-w-xs w-full p-4 space-y-3 shadow-xl">
+  <div id="modal-zoom" class="fixed inset-0 bg-black/40 backdrop-blur-[3px] hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-t-3xl sm:rounded-3xl max-w-md sm:max-w-xs w-full animate-sheet p-4 space-y-3 shadow-xl">
       <div class="flex items-center justify-between">
         <h2 id="zoom-title" class="text-sm font-bold text-[#1E293B]">Tabuleiro #1</h2>
         <button data-close="modal-zoom" class="w-7 h-7 rounded-lg bg-white border border-[#D6D1C7] text-xs">✕</button>
@@ -244,8 +266,8 @@
   </div>
 
   <!-- Modal: Como Jogar -->
-  <div id="modal-help" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
-    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-2xl max-w-sm w-full p-5 space-y-3.5 shadow-xl">
+  <div id="modal-help" class="fixed inset-0 bg-black/40 backdrop-blur-[3px] hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-t-3xl sm:rounded-3xl max-w-md sm:max-w-sm w-full animate-sheet p-5 space-y-3.5 shadow-xl">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-bold">Como jogar</h2>
         <button data-close="modal-help" class="w-8 h-8 rounded-lg bg-white border border-[#D6D1C7] text-sm">✕</button>
@@ -274,8 +296,8 @@
   </div>
 
   <!-- Modal: Rank & Estatísticas (com abas Meu Rank + Top Comunidade) -->
-  <div id="modal-stats" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
-    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-2xl max-w-sm w-full p-4 space-y-3 shadow-xl max-h-[88dvh] flex flex-col">
+  <div id="modal-stats" class="fixed inset-0 bg-black/40 backdrop-blur-[3px] hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-t-3xl sm:rounded-3xl max-w-md sm:max-w-sm w-full animate-sheet p-4 space-y-3 shadow-xl max-h-[88dvh] flex flex-col">
       <div class="flex items-center justify-between shrink-0">
         <h2 class="text-base font-bold">Rank & Comunidade</h2>
         <button data-close="modal-stats" class="w-8 h-8 rounded-lg bg-white border border-[#D6D1C7] text-sm">✕</button>
@@ -369,8 +391,8 @@
   </div>
 
   <!-- Modal: Boas-vindas ao abrir o app (Top 5 Pontuadores Gerais) -->
-  <div id="modal-welcome" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
-    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-2xl max-w-sm w-full p-5 space-y-3.5 shadow-xl">
+  <div id="modal-welcome" class="fixed inset-0 bg-black/40 backdrop-blur-[3px] hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-t-3xl sm:rounded-3xl max-w-md sm:max-w-sm w-full animate-sheet p-5 space-y-3.5 shadow-xl">
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-base font-extrabold text-[#1E293B]">Palavrinha 🏆</h2>
@@ -400,8 +422,8 @@
   </div>
 
   <!-- Modal: Login / Cadastro (E-mail, Gamertag, Foto e Google) -->
-  <div id="modal-auth" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
-    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-xl max-h-[90dvh] overflow-y-auto">
+  <div id="modal-auth" class="fixed inset-0 bg-black/40 backdrop-blur-[3px] hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-t-3xl sm:rounded-3xl max-w-md sm:max-w-sm w-full animate-sheet p-5 space-y-3 shadow-xl max-h-[90dvh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h2 id="auth-title" class="text-base font-bold text-[#1E293B]">Entrar ou Cadastrar</h2>
         <button data-close="modal-auth" class="w-8 h-8 rounded-lg bg-white border border-[#D6D1C7] text-sm">✕</button>
@@ -469,8 +491,8 @@
   </div>
 
   <!-- Modal: Recuperação de Senha por E-mail -->
-  <div id="modal-forgot" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
-    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-xl">
+  <div id="modal-forgot" class="fixed inset-0 bg-black/40 backdrop-blur-[3px] hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-t-3xl sm:rounded-3xl max-w-md sm:max-w-sm w-full animate-sheet p-5 space-y-3 shadow-xl">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-bold text-[#1E293B]">Recuperar senha por e-mail</h2>
         <button data-close="modal-forgot" class="w-8 h-8 rounded-lg bg-white border border-[#D6D1C7] text-sm">✕</button>
@@ -653,11 +675,11 @@
       document.querySelectorAll(".mode-btn").forEach((btn) => {
         const active = btn.dataset.mode === currentMode;
         btn.className = active
-          ? "mode-btn px-2.5 py-1 rounded-full text-xs font-bold border bg-[#A7F3D0] text-[#064E3B] border-[#34D399] shadow-sm transition"
-          : "mode-btn px-2.5 py-1 rounded-full text-xs font-semibold border bg-white text-[#64748B] border-[#D6D1C7] active:scale-95 transition";
+          ? "mode-btn py-1.5 rounded-xl text-[11px] font-extrabold bg-white text-[#0F172A] shadow-sm transition"
+          : "mode-btn py-1.5 rounded-xl text-[11px] font-semibold text-[#64748B] hover:text-[#334155] transition";
       });
       const cfg = MODES[currentMode];
-      document.getElementById("mode-subtitle").textContent = `${cfg.label} • ${cfg.attempts} tentativas • v10`;
+      document.getElementById("mode-subtitle").textContent = `${cfg.label} • ${cfg.attempts} tentativas • v11`;
     }
 
     function initGame(mode = currentMode) {
@@ -702,8 +724,8 @@
         const wrapper = document.createElement("div");
         wrapper.id = `board-wrap-${b}`;
         wrapper.className = isCompact
-          ? "p-1.5 rounded-xl bg-[#F8F7F4] border border-[#D6D1C7] transition-colors"
-          : "p-2.5 rounded-2xl bg-[#F8F7F4] border border-[#D6D1C7] shadow-sm";
+          ? "p-1.5 rounded-2xl board-card transition-colors"
+          : "p-2.5 rounded-2xl board-card";
 
         // Trio: 2 tabuleiros em cima e o 3º centralizado embaixo
         if (cfg.boards === 3 && b === 2) {
