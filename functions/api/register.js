@@ -1,11 +1,16 @@
-import { querySql, hashPassword, signToken, json } from "./_shared.js";
+import { querySql, hashPassword, signToken, isValidEmail, sanitizeAvatar, json } from "./_shared.js";
 
 export async function onRequestPost({ request, env }) {
   try {
     const body = await request.json();
+    const email = String(body.email || "").trim();
     const rawTag = String(body.gamertag || "").trim();
     const password = String(body.password || "");
+    const avatarUrl = sanitizeAvatar(body.avatar_url);
 
+    if (!isValidEmail(email)) {
+      return json({ error: "Informe um e-mail válido." }, 400);
+    }
     if (!/^[a-zA-Z0-9_.-]{3,18}$/.test(rawTag)) {
       return json({ error: "Gamertag deve ter 3 a 18 caracteres (letras, números, _ . -)." }, 400);
     }
@@ -13,9 +18,16 @@ export async function onRequestPost({ request, env }) {
       return json({ error: "A senha deve ter pelo menos 4 caracteres." }, 400);
     }
 
-    const lower = rawTag.toLowerCase();
-    const existing = await querySql(env, "SELECT id FROM players WHERE gamertag_lower = $1 LIMIT 1", [lower]);
-    if (existing.length > 0) {
+    const emailLower = email.toLowerCase();
+    const tagLower = rawTag.toLowerCase();
+
+    const existingEmail = await querySql(env, "SELECT id FROM players WHERE email_lower = $1 LIMIT 1", [emailLower]);
+    if (existingEmail.length > 0) {
+      return json({ error: "Este e-mail já está cadastrado. Tente entrar ou recuperar a senha." }, 409);
+    }
+
+    const existingTag = await querySql(env, "SELECT id FROM players WHERE gamertag_lower = $1 LIMIT 1", [tagLower]);
+    if (existingTag.length > 0) {
       return json({ error: "Essa Gamertag já está em uso. Escolha outra!" }, 409);
     }
 
@@ -28,10 +40,10 @@ export async function onRequestPost({ request, env }) {
 
     const rows = await querySql(
       env,
-      `INSERT INTO players (gamertag, gamertag_lower, password_hash, points, played, wins, streak, best_streak)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-       RETURNING id, gamertag, points, played, wins, streak, best_streak`,
-      [rawTag, lower, passwordHash, localPts, localPlayed, localWins, localStreak, localBest]
+      `INSERT INTO players (email, email_lower, gamertag, gamertag_lower, password_hash, avatar_url, points, played, wins, streak, best_streak)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+       RETURNING id, email, gamertag, avatar_url, points, played, wins, streak, best_streak`,
+      [email, emailLower, rawTag, tagLower, passwordHash, avatarUrl, localPts, localPlayed, localWins, localStreak, localBest]
     );
 
     const user = rows[0];

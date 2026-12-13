@@ -1,4 +1,4 @@
-const CACHE_NAME = "palavrinha-v9";
+const CACHE_NAME = "palavrinha-v10";
 const ASSETS = ["./", "./index.html", "./words.js", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (event) => {

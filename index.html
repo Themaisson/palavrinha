@@ -11,7 +11,8 @@
   <link rel="apple-touch-icon" href="./icon.svg" />
   <title>Palavrinha — Solo, Dueto, Trio, Quarteto e Hexa</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="./words.js?v=9"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="./words.js?v=10"></script>
   <style>
     :root {
       --bg-page: #EAE7E0;
@@ -177,7 +178,7 @@
               🌱 0 pts
             </button>
           </div>
-          <p id="mode-subtitle" class="text-[11px] text-[#64748B] mt-0.5">Solo • 6 tentativas • v9</p>
+          <p id="mode-subtitle" class="text-[11px] text-[#64748B] mt-0.5">Solo • 6 tentativas • v10</p>
         </div>
 
         <div class="flex items-center gap-1">
@@ -288,11 +289,19 @@
 
       <!-- Conteúdo: Meu Rank -->
       <div id="panel-my-rank" class="space-y-3 overflow-y-auto">
-        <!-- Card de Conta / Gamertag -->
+        <!-- Card de Conta / Gamertag / Foto -->
         <div id="account-card" class="p-2.5 rounded-xl bg-white border border-[#D6D1C7] flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div id="account-tag" class="text-xs font-bold text-[#1E293B] truncate">Modo Offline (sem login)</div>
-            <div id="account-sub" class="text-[11px] text-[#64748B]">Entre para aparecer no Rank Geral</div>
+          <div class="flex items-center gap-2.5 min-w-0">
+            <label id="account-avatar-wrap" title="Trocar foto de perfil" class="relative w-10 h-10 rounded-full bg-[#EAE7E0] border border-[#CBD5E1] flex items-center justify-center overflow-hidden shrink-0 cursor-pointer">
+              <img id="account-avatar-img" class="hidden w-full h-full object-cover" alt="Avatar" />
+              <span id="account-avatar-fallback" class="text-sm font-extrabold text-[#475569]">👤</span>
+              <input id="account-avatar-input" type="file" accept="image/*" class="hidden" />
+              <span id="account-avatar-edit" class="hidden absolute bottom-0 inset-x-0 bg-black/50 text-white text-[8px] text-center leading-tight py-0.5">foto</span>
+            </label>
+            <div class="min-w-0">
+              <div id="account-tag" class="text-xs font-bold text-[#1E293B] truncate">Modo Offline (sem login)</div>
+              <div id="account-sub" class="text-[11px] text-[#64748B] truncate">Entre para aparecer no Rank Geral</div>
+            </div>
           </div>
           <button id="btn-open-auth" class="shrink-0 px-3 py-1.5 rounded-lg bg-[#A7F3D0] text-[#064E3B] border border-[#34D399] text-xs font-bold active:scale-95 transition">
             Entrar
@@ -376,7 +385,7 @@
 
       <div class="flex flex-col gap-2 pt-1">
         <button id="btn-welcome-auth" class="w-full py-2.5 rounded-xl bg-[#A7F3D0] text-[#064E3B] border border-[#34D399] text-xs font-bold shadow-sm active:scale-95 transition">
-          Entrar / Criar Gamertag 🎮
+          Entrar / Criar Conta 🎮
         </button>
         <div class="flex gap-2">
           <button id="btn-install-pwa" class="hidden flex-1 py-2 rounded-xl bg-[#EDE9FE] text-[#5B21B6] border border-[#DDD6FE] text-xs font-semibold active:scale-95 transition">
@@ -390,31 +399,98 @@
     </div>
   </div>
 
-  <!-- Modal: Login / Cadastro com Gamertag -->
+  <!-- Modal: Login / Cadastro (E-mail, Gamertag, Foto e Google) -->
   <div id="modal-auth" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
-    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-2xl max-w-sm w-full p-5 space-y-3.5 shadow-xl">
+    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-xl max-h-[90dvh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h2 id="auth-title" class="text-base font-bold text-[#1E293B]">Entrar ou Cadastrar</h2>
         <button data-close="modal-auth" class="w-8 h-8 rounded-lg bg-white border border-[#D6D1C7] text-sm">✕</button>
       </div>
 
+      <!-- Botão Google Sign-In -->
+      <div id="google-btn-wrap" class="flex flex-col items-center gap-1.5">
+        <div id="google-signin-btn" class="w-full flex justify-center"></div>
+        <button id="google-fallback-btn" type="button" class="hidden w-full py-2 rounded-xl bg-white border border-[#CBD5E1] text-xs font-semibold text-[#334155] flex items-center justify-center gap-2">
+          <span>G</span> Entrar com Google (configure GOOGLE_CLIENT_ID)
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 text-[11px] text-[#64748B]">
+        <div class="flex-1 h-px bg-[#D6D1C7]"></div>
+        <span>ou com e-mail</span>
+        <div class="flex-1 h-px bg-[#D6D1C7]"></div>
+      </div>
+
       <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#EAE7E0]">
-        <button id="auth-tab-login" class="py-1.5 rounded-lg text-xs font-bold bg-white text-[#1E293B] shadow-sm transition">Entrar</button>
-        <button id="auth-tab-register" class="py-1.5 rounded-lg text-xs font-semibold text-[#64748B] transition">Criar Gamertag</button>
+        <button id="auth-tab-login" type="button" class="py-1.5 rounded-lg text-xs font-bold bg-white text-[#1E293B] shadow-sm transition">Entrar</button>
+        <button id="auth-tab-register" type="button" class="py-1.5 rounded-lg text-xs font-semibold text-[#64748B] transition">Criar Conta</button>
       </div>
 
       <form id="auth-form" class="space-y-2.5">
-        <div>
-          <label class="block text-[11px] font-semibold text-[#475569] mb-1">Gamertag (3 a 18 caracteres)</label>
-          <input id="auth-gamertag" type="text" maxlength="18" autocomplete="username" placeholder="Ex: MestreNitro" class="w-full px-3 py-2 rounded-xl bg-white border border-[#CBD5E1] text-sm text-[#1E293B] outline-none focus:border-[#10B981]" required />
+        <!-- Foto + Gamertag (apenas no cadastro) -->
+        <div id="register-extra" class="hidden space-y-2.5">
+          <div class="flex items-center gap-3 p-2 rounded-xl bg-white border border-[#CBD5E1]">
+            <label class="w-12 h-12 rounded-full bg-[#EAE7E0] border border-[#CBD5E1] flex items-center justify-center overflow-hidden shrink-0 cursor-pointer">
+              <img id="reg-avatar-preview" class="hidden w-full h-full object-cover" alt="Preview" />
+              <span id="reg-avatar-placeholder" class="text-lg">📷</span>
+              <input id="reg-avatar-input" type="file" accept="image/*" class="hidden" />
+            </label>
+            <div class="text-[11px] text-[#475569]">
+              <div class="font-bold text-[#1E293B]">Foto de perfil (opcional)</div>
+              <div>Toque na câmera para escolher da galeria</div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-[#475569] mb-1">Gamertag (3 a 18 caracteres)</label>
+            <input id="auth-gamertag" type="text" maxlength="18" placeholder="Ex: MestreNitro" class="w-full px-3 py-2 rounded-xl bg-white border border-[#CBD5E1] text-sm text-[#1E293B] outline-none focus:border-[#10B981]" />
+          </div>
         </div>
+
         <div>
-          <label class="block text-[11px] font-semibold text-[#475569] mb-1">Senha (mínimo 4 dígitos)</label>
+          <label class="block text-[11px] font-semibold text-[#475569] mb-1">E-mail</label>
+          <input id="auth-email" type="email" autocomplete="email" placeholder="voce@email.com" class="w-full px-3 py-2 rounded-xl bg-white border border-[#CBD5E1] text-sm text-[#1E293B] outline-none focus:border-[#10B981]" required />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-[11px] font-semibold text-[#475569]">Senha (mínimo 4 dígitos)</label>
+            <button id="btn-open-forgot" type="button" class="text-[11px] font-semibold text-[#059669] hover:underline">Esqueci minha senha</button>
+          </div>
           <input id="auth-password" type="password" minlength="4" autocomplete="current-password" placeholder="••••" class="w-full px-3 py-2 rounded-xl bg-white border border-[#CBD5E1] text-sm text-[#1E293B] outline-none focus:border-[#10B981]" required />
         </div>
+
         <div id="auth-error" class="hidden text-xs text-[#991B1B] bg-[#FEE2E2] border border-[#FCA5A5] rounded-xl px-3 py-2"></div>
         <button id="auth-submit" type="submit" class="w-full py-2.5 rounded-xl bg-[#A7F3D0] text-[#064E3B] border border-[#34D399] text-xs font-bold shadow-sm active:scale-95 transition">
           Entrar na conta
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Recuperação de Senha por E-mail -->
+  <div id="modal-forgot" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
+    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-[#1E293B]">Recuperar senha por e-mail</h2>
+        <button data-close="modal-forgot" class="w-8 h-8 rounded-lg bg-white border border-[#D6D1C7] text-sm">✕</button>
+      </div>
+
+      <form id="forgot-request-form" class="space-y-2.5">
+        <p class="text-xs text-[#475569]">Informe seu e-mail cadastrado. Enviaremos um código de 6 dígitos.</p>
+        <input id="forgot-email" type="email" placeholder="voce@email.com" class="w-full px-3 py-2 rounded-xl bg-white border border-[#CBD5E1] text-sm text-[#1E293B] outline-none focus:border-[#10B981]" required />
+        <div id="forgot-msg" class="hidden text-xs rounded-xl px-3 py-2"></div>
+        <button id="forgot-send-btn" type="submit" class="w-full py-2.5 rounded-xl bg-[#A7F3D0] text-[#064E3B] border border-[#34D399] text-xs font-bold shadow-sm active:scale-95 transition">
+          Enviar código no e-mail 📧
+        </button>
+      </form>
+
+      <form id="forgot-reset-form" class="hidden space-y-2.5 pt-2 border-t border-[#D6D1C7]">
+        <p class="text-xs text-[#065F46] font-semibold">Digite o código recebido no e-mail e sua nova senha:</p>
+        <input id="reset-code" type="text" maxlength="6" inputmode="numeric" placeholder="Código de 6 dígitos" class="w-full px-3 py-2 rounded-xl bg-white border border-[#CBD5E1] text-sm text-center tracking-widest font-bold outline-none focus:border-[#10B981]" required />
+        <input id="reset-password" type="password" minlength="4" placeholder="Nova senha (mín. 4 dígitos)" class="w-full px-3 py-2 rounded-xl bg-white border border-[#CBD5E1] text-sm outline-none focus:border-[#10B981]" required />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#A7F3D0] text-[#064E3B] border border-[#34D399] text-xs font-bold shadow-sm active:scale-95 transition">
+          Salvar nova senha ✅
         </button>
       </form>
     </div>
@@ -581,7 +657,7 @@
           : "mode-btn px-2.5 py-1 rounded-full text-xs font-semibold border bg-white text-[#64748B] border-[#D6D1C7] active:scale-95 transition";
       });
       const cfg = MODES[currentMode];
-      document.getElementById("mode-subtitle").textContent = `${cfg.label} • ${cfg.attempts} tentativas • v9`;
+      document.getElementById("mode-subtitle").textContent = `${cfg.label} • ${cfg.attempts} tentativas • v10`;
     }
 
     function initGame(mode = currentMode) {
@@ -1161,18 +1237,67 @@
       updateAccountUI();
     }
 
+    let pendingRegAvatar = null;
+
+    // Redimensiona e comprime imagem no navegador (128x128 JPEG ~10KB)
+    function compressAvatarFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const size = 128;
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function avatarImgHtml(url, gamertag) {
+      if (url) {
+        return `<img src="${url}" alt="@${gamertag}" class="w-7 h-7 rounded-full object-cover border border-[#CBD5E1] shrink-0" />`;
+      }
+      const letter = (gamertag || "?")[0].toUpperCase();
+      return `<div class="w-7 h-7 rounded-full bg-[#EAE7E0] border border-[#CBD5E1] flex items-center justify-center text-[11px] font-extrabold text-[#475569] shrink-0">${letter}</div>`;
+    }
+
     function updateAccountUI() {
       const tagEl = document.getElementById("account-tag");
       const subEl = document.getElementById("account-sub");
       const btnOpen = document.getElementById("btn-open-auth");
       const btnOut = document.getElementById("btn-logout");
       const btnWelcomeAuth = document.getElementById("btn-welcome-auth");
+      const imgEl = document.getElementById("account-avatar-img");
+      const fbEl = document.getElementById("account-avatar-fallback");
+      const editEl = document.getElementById("account-avatar-edit");
 
       if (authState.token && authState.user) {
         tagEl.textContent = `@${authState.user.gamertag}`;
-        subEl.textContent = "Conectado ao Rank Geral";
+        subEl.textContent = authState.user.email || "Conectado ao Rank Geral";
         btnOpen.classList.add("hidden");
         btnOut.classList.remove("hidden");
+        editEl.classList.remove("hidden");
+        if (authState.user.avatar_url) {
+          imgEl.src = authState.user.avatar_url;
+          imgEl.classList.remove("hidden");
+          fbEl.classList.add("hidden");
+        } else {
+          imgEl.classList.add("hidden");
+          fbEl.classList.remove("hidden");
+          fbEl.textContent = authState.user.gamertag[0].toUpperCase();
+        }
         if (btnWelcomeAuth) {
           btnWelcomeAuth.textContent = `Jogando como @${authState.user.gamertag} ✅`;
           btnWelcomeAuth.onclick = () => closeModal("modal-welcome");
@@ -1182,8 +1307,12 @@
         subEl.textContent = "Entre para aparecer no Rank Geral";
         btnOpen.classList.remove("hidden");
         btnOut.classList.add("hidden");
+        editEl.classList.add("hidden");
+        imgEl.classList.add("hidden");
+        fbEl.classList.remove("hidden");
+        fbEl.textContent = "👤";
         if (btnWelcomeAuth) {
-          btnWelcomeAuth.textContent = "Entrar / Criar Gamertag 🎮";
+          btnWelcomeAuth.textContent = "Entrar / Criar Conta 🎮";
           btnWelcomeAuth.onclick = () => {
             closeModal("modal-welcome");
             openModal("modal-auth");
@@ -1191,6 +1320,49 @@
         }
       }
     }
+
+    // Troca foto de perfil já logado
+    document.getElementById("account-avatar-input").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!authState.token) {
+        showToast("Entre na sua conta para salvar a foto!");
+        return;
+      }
+      try {
+        const dataUrl = await compressAvatarFile(file);
+        const res = await fetch("/api/profile", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${authState.token}`
+          },
+          body: JSON.stringify({ avatar_url: dataUrl })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Erro ao salvar foto");
+        applyServerUser(data.user);
+        showToast("Foto de perfil atualizada! 📸");
+      } catch (err) {
+        showToast(err.message || "Não foi possível trocar a foto");
+      }
+    });
+
+    // Escolha de foto durante o cadastro
+    document.getElementById("reg-avatar-input").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        pendingRegAvatar = await compressAvatarFile(file);
+        const prev = document.getElementById("reg-avatar-preview");
+        const ph = document.getElementById("reg-avatar-placeholder");
+        prev.src = pendingRegAvatar;
+        prev.classList.remove("hidden");
+        ph.classList.add("hidden");
+      } catch (_) {
+        showToast("Erro ao carregar imagem");
+      }
+    });
 
     async function syncScoreToServer(earned, won) {
       if (!authState.token) return;
@@ -1222,13 +1394,14 @@
         const { current } = getRankInfo(p.points);
         const pos = medals[i] || `${i + 1}º`;
         return `
-          <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${isMe ? "bg-[#ECFDF5] border-[#34D399]" : "bg-white border-[#D6D1C7]"}">
+          <div class="flex items-center justify-between px-2.5 py-2 rounded-xl border ${isMe ? "bg-[#ECFDF5] border-[#34D399]" : "bg-white border-[#D6D1C7]"}">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="w-6 text-center text-xs font-extrabold">${pos}</span>
-              <span class="text-sm leading-none">${current.icon}</span>
+              <span class="w-5 text-center text-xs font-extrabold shrink-0">${pos}</span>
+              ${avatarImgHtml(p.avatar_url, p.gamertag)}
+              <span class="text-xs leading-none shrink-0">${current.icon}</span>
               <span class="text-xs font-bold text-[#1E293B] truncate">@${p.gamertag}</span>
             </div>
-            <div class="text-right shrink-0">
+            <div class="text-right shrink-0 ml-2">
               <span class="text-xs font-extrabold text-[#065F46]">${Number(p.points).toLocaleString("pt-BR")} pts</span>
             </div>
           </div>
@@ -1245,7 +1418,7 @@
         const data = await res.json();
         renderLeaderboardRows(data.players || [], el, limit);
       } catch (_) {
-        el.innerHTML = `<div class="text-xs text-[#64748B] text-center py-3 px-3 bg-white rounded-xl border border-[#D6D1C7] leading-relaxed">Rank Geral online será ativado assim que o banco <strong>Neon</strong> for conectado no <strong>Cloudflare Pages</strong>.</div>`;
+        el.innerHTML = `<div class="text-xs text-[#64748B] text-center py-3 px-3 bg-white rounded-xl border border-[#D6D1C7] leading-relaxed">Rank Geral online será ativado assim que o banco <strong>Neon</strong> for conectado.</div>`;
       }
     }
 
@@ -1313,15 +1486,21 @@
       const btnL = document.getElementById("auth-tab-login");
       const btnR = document.getElementById("auth-tab-register");
       const sub = document.getElementById("auth-submit");
+      const extra = document.getElementById("register-extra");
+      const tagInput = document.getElementById("auth-gamertag");
       document.getElementById("auth-error").classList.add("hidden");
       if (mode === "register") {
         btnR.className = "py-1.5 rounded-lg text-xs font-bold bg-white text-[#1E293B] shadow-sm transition";
         btnL.className = "py-1.5 rounded-lg text-xs font-semibold text-[#64748B] transition";
-        sub.textContent = "Criar Gamertag e Entrar";
+        sub.textContent = "Criar Conta e Entrar";
+        extra.classList.remove("hidden");
+        tagInput.required = true;
       } else {
         btnL.className = "py-1.5 rounded-lg text-xs font-bold bg-white text-[#1E293B] shadow-sm transition";
         btnR.className = "py-1.5 rounded-lg text-xs font-semibold text-[#64748B] transition";
         sub.textContent = "Entrar na conta";
+        extra.classList.add("hidden");
+        tagInput.required = false;
       }
     }
 
@@ -1332,6 +1511,7 @@
       e.preventDefault();
       const errEl = document.getElementById("auth-error");
       const submitBtn = document.getElementById("auth-submit");
+      const email = document.getElementById("auth-email").value.trim();
       const gamertag = document.getElementById("auth-gamertag").value.trim();
       const password = document.getElementById("auth-password").value;
       errEl.classList.add("hidden");
@@ -1340,8 +1520,18 @@
       try {
         const endpoint = authMode === "register" ? "/api/register" : "/api/login";
         const payload = authMode === "register"
-          ? { gamertag, password, points: stats.points || 0, played: stats.played || 0, wins: stats.wins || 0, streak: stats.streak || 0, best: stats.best || 0 }
-          : { gamertag, password };
+          ? {
+              email,
+              gamertag,
+              password,
+              avatar_url: pendingRegAvatar,
+              points: stats.points || 0,
+              played: stats.played || 0,
+              wins: stats.wins || 0,
+              streak: stats.streak || 0,
+              best: stats.best || 0
+            }
+          : { email, password };
         const res = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1362,6 +1552,124 @@
         submitBtn.disabled = false;
       }
     });
+
+    // Recuperação de senha por e-mail
+    document.getElementById("btn-open-forgot").addEventListener("click", () => {
+      closeModal("modal-auth");
+      document.getElementById("forgot-email").value = document.getElementById("auth-email").value.trim();
+      document.getElementById("forgot-msg").classList.add("hidden");
+      document.getElementById("forgot-reset-form").classList.add("hidden");
+      openModal("modal-forgot");
+    });
+
+    document.getElementById("forgot-request-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById("forgot-msg");
+      const btn = document.getElementById("forgot-send-btn");
+      const email = document.getElementById("forgot-email").value.trim();
+      btn.disabled = true;
+      msgEl.classList.add("hidden");
+
+      try {
+        const res = await fetch("/api/forgot-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Erro ao enviar e-mail.");
+        msgEl.textContent = data.message || "Código enviado! Confira seu e-mail.";
+        msgEl.className = "text-xs rounded-xl px-3 py-2 bg-[#D1FAE5] text-[#065F46] border border-[#6EE7B7]";
+        document.getElementById("forgot-reset-form").classList.remove("hidden");
+      } catch (err) {
+        msgEl.textContent = err.message;
+        msgEl.className = "text-xs rounded-xl px-3 py-2 bg-[#FEE2E2] text-[#991B1B] border border-[#FCA5A5]";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("forgot-reset-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById("forgot-msg");
+      const email = document.getElementById("forgot-email").value.trim();
+      const code = document.getElementById("reset-code").value.trim();
+      const newPassword = document.getElementById("reset-password").value;
+
+      try {
+        const res = await fetch("/api/reset-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, code, newPassword })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Código inválido.");
+        closeModal("modal-forgot");
+        openModal("modal-auth");
+        setAuthMode("login");
+        document.getElementById("auth-email").value = email;
+        showToast("Senha alterada! Já pode entrar.");
+      } catch (err) {
+        msgEl.textContent = err.message;
+        msgEl.className = "text-xs rounded-xl px-3 py-2 bg-[#FEE2E2] text-[#991B1B] border border-[#FCA5A5]";
+        msgEl.classList.remove("hidden");
+      }
+    });
+
+    // Inicializa Google Sign-In se GOOGLE_CLIENT_ID estiver configurado
+    async function initGoogleAuth() {
+      try {
+        const res = await fetch("/api/config");
+        if (!res.ok) return;
+        const cfg = await res.json();
+        const fallbackBtn = document.getElementById("google-fallback-btn");
+        if (!cfg.googleClientId) {
+          if (fallbackBtn) {
+            fallbackBtn.classList.remove("hidden");
+            fallbackBtn.onclick = () => showToast("Falta configurar GOOGLE_CLIENT_ID no Cloudflare");
+          }
+          return;
+        }
+        const tryRender = () => {
+          if (!window.google?.accounts?.id) {
+            setTimeout(tryRender, 300);
+            return;
+          }
+          window.google.accounts.id.initialize({
+            client_id: cfg.googleClientId,
+            callback: async (response) => {
+              try {
+                const r = await fetch("/api/auth-google", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    credential: response.credential,
+                    points: stats.points || 0,
+                    played: stats.played || 0,
+                    wins: stats.wins || 0,
+                    streak: stats.streak || 0,
+                    best: stats.best || 0
+                  })
+                });
+                const data = await r.json();
+                if (!r.ok) throw new Error(data.error || "Erro no login Google");
+                authState = { token: data.token, user: data.user };
+                applyServerUser(data.user);
+                closeModal("modal-auth");
+                showToast(`Bem-vindo, @${data.user.gamertag}!`);
+              } catch (err) {
+                showToast(err.message || "Erro no login com Google");
+              }
+            }
+          });
+          window.google.accounts.id.renderButton(
+            document.getElementById("google-signin-btn"),
+            { theme: "outline", size: "large", text: "continue_with", width: 280, locale: "pt-BR" }
+          );
+        };
+        tryRender();
+      } catch (_) {}
+    }
 
     document.querySelectorAll("[data-close]").forEach((btn) => {
       btn.addEventListener("click", () => closeModal(btn.dataset.close));
@@ -1423,6 +1731,7 @@
 
     initGame("solo");
     updateAccountUI();
+    initGoogleAuth();
     loadLeaderboard("welcome-top5", 5);
     openModal("modal-welcome");
   </script>

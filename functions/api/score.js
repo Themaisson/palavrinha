@@ -22,7 +22,7 @@ export async function onRequestPost({ request, env }) {
          best_streak = GREATEST(best_streak, CASE WHEN $3 THEN streak + 1 ELSE 0 END),
          updated_at = now()
        WHERE id = $4
-       RETURNING id, gamertag, points, played, wins, streak, best_streak`,
+       RETURNING id, email, gamertag, avatar_url, points, played, wins, streak, best_streak`,
       [earned, won ? 1 : 0, won, auth.id]
     );
 

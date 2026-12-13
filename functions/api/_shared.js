@@ -8,6 +8,23 @@ export function json(data, status = 200) {
   });
 }
 
+export function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || "").trim());
+}
+
+export function sanitizeAvatar(avatar) {
+  if (!avatar) return null;
+  const s = String(avatar).trim();
+  if (s.startsWith("https://") && s.length <= 512) return s;
+  if (s.startsWith("data:image/") && s.length <= 90000) return s;
+  return null;
+}
+
+export async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 // Executa SQL diretamente via Neon HTTP SQL API (zero dependências npm)
 export async function querySql(env, query, params = []) {
   const connStr = env.DATABASE_URL;

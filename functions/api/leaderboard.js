@@ -4,7 +4,7 @@ export async function onRequestGet({ env }) {
   try {
     const players = await querySql(
       env,
-      `SELECT gamertag, points, wins, played, best_streak
+      `SELECT gamertag, avatar_url, points, wins, played, best_streak
        FROM players
        ORDER BY points DESC, wins DESC, updated_at ASC
        LIMIT 50`
