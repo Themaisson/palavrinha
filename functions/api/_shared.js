@@ -1,5 +1,3 @@
-import { neon } from "@neondatabase/serverless";
-
 export function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -10,11 +8,29 @@ export function json(data, status = 200) {
   });
 }
 
-export function getSql(env) {
-  if (!env.DATABASE_URL) {
+// Executa SQL diretamente via Neon HTTP SQL API (zero dependências npm)
+export async function querySql(env, query, params = []) {
+  const connStr = env.DATABASE_URL;
+  if (!connStr) {
     throw new Error("DATABASE_URL não configurada nas variáveis do Cloudflare Pages.");
   }
-  return neon(env.DATABASE_URL);
+  const url = new URL(connStr.replace(/^postgres(ql)?:\/\//, "https://"));
+  const endpoint = `https://${url.hostname}/sql`;
+
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Neon-Connection-String": connStr
+    },
+    body: JSON.stringify({ query, params })
+  });
+
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.message || data.error || `Erro SQL (${res.status})`);
+  }
+  return data.rows || [];
 }
 
 // Hash de senha com PBKDF2 (Web Crypto nativo do Cloudflare Workers)

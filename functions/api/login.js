@@ -1,4 +1,4 @@
-import { getSql, verifyPassword, signToken, json } from "./_shared.js";
+import { querySql, verifyPassword, signToken, json } from "./_shared.js";
 
 export async function onRequestPost({ request, env }) {
   try {
@@ -10,13 +10,14 @@ export async function onRequestPost({ request, env }) {
       return json({ error: "Informe sua Gamertag e senha." }, 400);
     }
 
-    const sql = getSql(env);
-    const rows = await sql`
-      SELECT id, gamertag, password_hash, points, played, wins, streak, best_streak
-      FROM players
-      WHERE gamertag_lower = ${rawTag.toLowerCase()}
-      LIMIT 1
-    `;
+    const rows = await querySql(
+      env,
+      `SELECT id, gamertag, password_hash, points, played, wins, streak, best_streak
+       FROM players
+       WHERE gamertag_lower = $1
+       LIMIT 1`,
+      [rawTag.toLowerCase()]
+    );
 
     if (rows.length === 0) {
       return json({ error: "Gamertag não encontrada." }, 401);

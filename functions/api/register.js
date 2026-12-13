@@ -1,4 +1,4 @@
-import { getSql, hashPassword, signToken, json } from "./_shared.js";
+import { querySql, hashPassword, signToken, json } from "./_shared.js";
 
 export async function onRequestPost({ request, env }) {
   try {
@@ -13,9 +13,8 @@ export async function onRequestPost({ request, env }) {
       return json({ error: "A senha deve ter pelo menos 4 caracteres." }, 400);
     }
 
-    const sql = getSql(env);
     const lower = rawTag.toLowerCase();
-    const existing = await sql`SELECT id FROM players WHERE gamertag_lower = ${lower} LIMIT 1`;
+    const existing = await querySql(env, "SELECT id FROM players WHERE gamertag_lower = $1 LIMIT 1", [lower]);
     if (existing.length > 0) {
       return json({ error: "Essa Gamertag já está em uso. Escolha outra!" }, 409);
     }
@@ -27,11 +26,13 @@ export async function onRequestPost({ request, env }) {
     const localStreak = Math.max(0, Number(body.streak) || 0);
     const localBest = Math.max(localStreak, Number(body.best) || 0);
 
-    const rows = await sql`
-      INSERT INTO players (gamertag, gamertag_lower, password_hash, points, played, wins, streak, best_streak)
-      VALUES (${rawTag}, ${lower}, ${passwordHash}, ${localPts}, ${localPlayed}, ${localWins}, ${localStreak}, ${localBest})
-      RETURNING id, gamertag, points, played, wins, streak, best_streak
-    `;
+    const rows = await querySql(
+      env,
+      `INSERT INTO players (gamertag, gamertag_lower, password_hash, points, played, wins, streak, best_streak)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+       RETURNING id, gamertag, points, played, wins, streak, best_streak`,
+      [rawTag, lower, passwordHash, localPts, localPlayed, localWins, localStreak, localBest]
+    );
 
     const user = rows[0];
     const token = await signToken({ id: user.id, gamertag: user.gamertag }, env);
