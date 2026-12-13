@@ -1,0 +1,20 @@
+{
+  "name": "Palavrinha — Jogo de Palavras",
+  "short_name": "Palavrinha",
+  "description": "Jogo de adivinhar palavras minimalista pastel em PT-BR com modos Solo, Dueto, Trio, Quarteto, Hexa e Rank da comunidade.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EAE7E0",
+  "theme_color": "#EAE7E0",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -5,9 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#EAE7E0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Palavrinha" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
   <title>Palavrinha — Solo, Dueto, Trio, Quarteto e Hexa</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="./words.js?v=7"></script>
+  <script src="./words.js?v=9"></script>
   <style>
     :root {
       --bg-page: #EAE7E0;
@@ -173,7 +177,7 @@
               🌱 0 pts
             </button>
           </div>
-          <p id="mode-subtitle" class="text-[11px] text-[#64748B] mt-0.5">Solo • 6 tentativas • v8</p>
+          <p id="mode-subtitle" class="text-[11px] text-[#64748B] mt-0.5">Solo • 6 tentativas • v9</p>
         </div>
 
         <div class="flex items-center gap-1">
@@ -268,60 +272,151 @@
     </div>
   </div>
 
-  <!-- Modal: Rank & Estatísticas -->
+  <!-- Modal: Rank & Estatísticas (com abas Meu Rank + Top Comunidade) -->
   <div id="modal-stats" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
-    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-2xl max-w-sm w-full p-5 space-y-3.5 shadow-xl">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold">Seu Rank & Estatísticas</h2>
+    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-2xl max-w-sm w-full p-4 space-y-3 shadow-xl max-h-[88dvh] flex flex-col">
+      <div class="flex items-center justify-between shrink-0">
+        <h2 class="text-base font-bold">Rank & Comunidade</h2>
         <button data-close="modal-stats" class="w-8 h-8 rounded-lg bg-white border border-[#D6D1C7] text-sm">✕</button>
       </div>
 
-      <!-- Cartão de Rank -->
-      <div class="p-3 rounded-2xl bg-white border border-[#D6D1C7] space-y-2">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span id="rank-icon" class="text-2xl leading-none">🌱</span>
-            <div>
-              <div id="rank-name" class="text-sm font-extrabold text-[#1E293B]">Iniciante</div>
-              <div id="rank-next-label" class="text-[11px] text-[#64748B]">Próximo: Curioso (500 pts)</div>
+      <!-- Abas -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#EAE7E0] shrink-0">
+        <button id="tab-my-rank" class="py-1.5 rounded-lg text-xs font-bold bg-white text-[#1E293B] shadow-sm transition">Meu Rank</button>
+        <button id="tab-global-rank" class="py-1.5 rounded-lg text-xs font-semibold text-[#64748B] transition">🏆 Top Comunidade</button>
+      </div>
+
+      <!-- Conteúdo: Meu Rank -->
+      <div id="panel-my-rank" class="space-y-3 overflow-y-auto">
+        <!-- Card de Conta / Gamertag -->
+        <div id="account-card" class="p-2.5 rounded-xl bg-white border border-[#D6D1C7] flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div id="account-tag" class="text-xs font-bold text-[#1E293B] truncate">Modo Offline (sem login)</div>
+            <div id="account-sub" class="text-[11px] text-[#64748B]">Entre para aparecer no Rank Geral</div>
+          </div>
+          <button id="btn-open-auth" class="shrink-0 px-3 py-1.5 rounded-lg bg-[#A7F3D0] text-[#064E3B] border border-[#34D399] text-xs font-bold active:scale-95 transition">
+            Entrar
+          </button>
+          <button id="btn-logout" class="hidden shrink-0 px-2.5 py-1.5 rounded-lg bg-[#F1F5F9] text-[#475569] border border-[#CBD5E1] text-xs font-semibold active:scale-95 transition">
+            Sair
+          </button>
+        </div>
+
+        <!-- Cartão de Rank -->
+        <div class="p-3 rounded-2xl bg-white border border-[#D6D1C7] space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span id="rank-icon" class="text-2xl leading-none">🌱</span>
+              <div>
+                <div id="rank-name" class="text-sm font-extrabold text-[#1E293B]">Iniciante</div>
+                <div id="rank-next-label" class="text-[11px] text-[#64748B]">Próximo: Curioso (500 pts)</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div id="stat-points" class="text-base font-extrabold text-[#065F46]">0</div>
+              <div class="text-[10px] text-[#64748B]">pontos</div>
             </div>
           </div>
-          <div class="text-right">
-            <div id="stat-points" class="text-base font-extrabold text-[#065F46]">0</div>
-            <div class="text-[10px] text-[#64748B]">pontos</div>
+          <div class="w-full h-2 rounded-full bg-[#EAE7E0] overflow-hidden">
+            <div id="rank-progress-bar" class="h-full bg-[#34D399] rounded-full transition-all duration-300" style="width: 0%"></div>
           </div>
         </div>
-        <div class="w-full h-2 rounded-full bg-[#EAE7E0] overflow-hidden">
-          <div id="rank-progress-bar" class="h-full bg-[#34D399] rounded-full transition-all duration-300" style="width: 0%"></div>
+
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="p-2 rounded-xl bg-white border border-[#D6D1C7]">
+            <div id="stat-played" class="text-base font-bold">0</div>
+            <div class="text-[11px] text-[#64748B]">Jogos</div>
+          </div>
+          <div class="p-2 rounded-xl bg-white border border-[#D6D1C7]">
+            <div id="stat-winrate" class="text-base font-bold">0%</div>
+            <div class="text-[11px] text-[#64748B]">Vitórias</div>
+          </div>
+          <div class="p-2 rounded-xl bg-white border border-[#D6D1C7]">
+            <div id="stat-streak" class="text-base font-bold">0</div>
+            <div class="text-[11px] text-[#64748B]">Sequência</div>
+          </div>
+          <div class="p-2 rounded-xl bg-white border border-[#D6D1C7]">
+            <div id="stat-best" class="text-base font-bold">0</div>
+            <div class="text-[11px] text-[#64748B]">Recorde</div>
+          </div>
         </div>
+
+        <p class="text-[11px] text-[#64748B] text-center leading-relaxed">
+          Multiplicadores: <strong>Solo 1×</strong> • <strong>Dueto 2×</strong> • <strong>Trio 3×</strong> • <strong>Quarteto 4×</strong> • <strong>Hexa 6×</strong> (com dica: 50% dos pontos)
+        </p>
+
+        <button id="btn-reset-stats" class="w-full py-2 rounded-xl bg-white border border-[#D6D1C7] text-xs text-[#64748B] hover:opacity-80 transition">
+          Zerar estatísticas locais
+        </button>
       </div>
 
-      <div class="grid grid-cols-4 gap-2 text-center">
-        <div class="p-2 rounded-xl bg-white border border-[#D6D1C7]">
-          <div id="stat-played" class="text-base font-bold">0</div>
-          <div class="text-[11px] text-[#64748B]">Jogos</div>
-        </div>
-        <div class="p-2 rounded-xl bg-white border border-[#D6D1C7]">
-          <div id="stat-winrate" class="text-base font-bold">0%</div>
-          <div class="text-[11px] text-[#64748B]">Vitórias</div>
-        </div>
-        <div class="p-2 rounded-xl bg-white border border-[#D6D1C7]">
-          <div id="stat-streak" class="text-base font-bold">0</div>
-          <div class="text-[11px] text-[#64748B]">Sequência</div>
-        </div>
-        <div class="p-2 rounded-xl bg-white border border-[#D6D1C7]">
-          <div id="stat-best" class="text-base font-bold">0</div>
-          <div class="text-[11px] text-[#64748B]">Recorde</div>
+      <!-- Conteúdo: Top Comunidade -->
+      <div id="panel-global-rank" class="hidden space-y-2 overflow-y-auto flex-1 min-h-[220px]">
+        <div id="global-rank-list" class="space-y-1.5">
+          <div class="text-xs text-[#64748B] text-center py-6">Carregando ranking...</div>
         </div>
       </div>
+    </div>
+  </div>
 
-      <p class="text-[11px] text-[#64748B] text-center leading-relaxed">
-        Multiplicadores: <strong>Solo 1×</strong> • <strong>Dueto 2×</strong> • <strong>Trio 3×</strong> • <strong>Quarteto 4×</strong> • <strong>Hexa 6×</strong> (com dica: 50% dos pontos)
-      </p>
+  <!-- Modal: Boas-vindas ao abrir o app (Top 5 Pontuadores Gerais) -->
+  <div id="modal-welcome" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
+    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-2xl max-w-sm w-full p-5 space-y-3.5 shadow-xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-extrabold text-[#1E293B]">Palavrinha 🏆</h2>
+          <p class="text-[11px] text-[#64748B]">Top 5 Pontuadores da Comunidade</p>
+        </div>
+        <button data-close="modal-welcome" class="w-8 h-8 rounded-lg bg-white border border-[#D6D1C7] text-sm">✕</button>
+      </div>
 
-      <button id="btn-reset-stats" class="w-full py-2 rounded-xl bg-white border border-[#D6D1C7] text-xs text-[#64748B] hover:opacity-80 transition">
-        Zerar estatísticas e rank
-      </button>
+      <div id="welcome-top5" class="space-y-1.5">
+        <div class="text-xs text-[#64748B] text-center py-4">Buscando Top 5...</div>
+      </div>
+
+      <div class="flex flex-col gap-2 pt-1">
+        <button id="btn-welcome-auth" class="w-full py-2.5 rounded-xl bg-[#A7F3D0] text-[#064E3B] border border-[#34D399] text-xs font-bold shadow-sm active:scale-95 transition">
+          Entrar / Criar Gamertag 🎮
+        </button>
+        <div class="flex gap-2">
+          <button id="btn-install-pwa" class="hidden flex-1 py-2 rounded-xl bg-[#EDE9FE] text-[#5B21B6] border border-[#DDD6FE] text-xs font-semibold active:scale-95 transition">
+            Instalar App 📲
+          </button>
+          <button data-close="modal-welcome" class="flex-1 py-2 rounded-xl bg-white border border-[#D6D1C7] text-xs font-semibold text-[#334155] active:scale-95 transition">
+            Jogar agora ✨
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Login / Cadastro com Gamertag -->
+  <div id="modal-auth" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
+    <div class="bg-[#F8F7F4] border border-[#D6D1C7] rounded-2xl max-w-sm w-full p-5 space-y-3.5 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h2 id="auth-title" class="text-base font-bold text-[#1E293B]">Entrar ou Cadastrar</h2>
+        <button data-close="modal-auth" class="w-8 h-8 rounded-lg bg-white border border-[#D6D1C7] text-sm">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#EAE7E0]">
+        <button id="auth-tab-login" class="py-1.5 rounded-lg text-xs font-bold bg-white text-[#1E293B] shadow-sm transition">Entrar</button>
+        <button id="auth-tab-register" class="py-1.5 rounded-lg text-xs font-semibold text-[#64748B] transition">Criar Gamertag</button>
+      </div>
+
+      <form id="auth-form" class="space-y-2.5">
+        <div>
+          <label class="block text-[11px] font-semibold text-[#475569] mb-1">Gamertag (3 a 18 caracteres)</label>
+          <input id="auth-gamertag" type="text" maxlength="18" autocomplete="username" placeholder="Ex: MestreNitro" class="w-full px-3 py-2 rounded-xl bg-white border border-[#CBD5E1] text-sm text-[#1E293B] outline-none focus:border-[#10B981]" required />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[#475569] mb-1">Senha (mínimo 4 dígitos)</label>
+          <input id="auth-password" type="password" minlength="4" autocomplete="current-password" placeholder="••••" class="w-full px-3 py-2 rounded-xl bg-white border border-[#CBD5E1] text-sm text-[#1E293B] outline-none focus:border-[#10B981]" required />
+        </div>
+        <div id="auth-error" class="hidden text-xs text-[#991B1B] bg-[#FEE2E2] border border-[#FCA5A5] rounded-xl px-3 py-2"></div>
+        <button id="auth-submit" type="submit" class="w-full py-2.5 rounded-xl bg-[#A7F3D0] text-[#064E3B] border border-[#34D399] text-xs font-bold shadow-sm active:scale-95 transition">
+          Entrar na conta
+        </button>
+      </form>
     </div>
   </div>
 
@@ -486,7 +581,7 @@
           : "mode-btn px-2.5 py-1 rounded-full text-xs font-semibold border bg-white text-[#64748B] border-[#D6D1C7] active:scale-95 transition";
       });
       const cfg = MODES[currentMode];
-      document.getElementById("mode-subtitle").textContent = `${cfg.label} • ${cfg.attempts} tentativas • v8`;
+      document.getElementById("mode-subtitle").textContent = `${cfg.label} • ${cfg.attempts} tentativas • v9`;
     }
 
     function initGame(mode = currentMode) {
@@ -858,6 +953,7 @@
           stats.points = (stats.points || 0) + earned;
           saveStats();
           updateRankBadge();
+          syncScoreToServer(earned, true);
           playWinChime();
           const ptsBadge = document.getElementById("last-points-badge");
           if (ptsBadge) {
@@ -876,6 +972,7 @@
           stats.points = (stats.points || 0) + earned;
           saveStats();
           updateRankBadge();
+          syncScoreToServer(earned, false);
           if (earned > 0) {
             const ptsBadge = document.getElementById("last-points-badge");
             if (ptsBadge) {
@@ -1030,6 +1127,152 @@
     }
 
     document.getElementById("btn-help").addEventListener("click", () => openModal("modal-help"));
+    // --- Autenticação (Gamertag), Rank Geral (Neon/Cloudflare) e PWA ---
+    const AUTH_KEY = "palavrinha_auth_v1";
+    let authState = loadAuth();
+    let authMode = "login";
+    let deferredInstallPrompt = null;
+
+    function loadAuth() {
+      try {
+        const raw = localStorage.getItem(AUTH_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { token: null, user: null };
+    }
+
+    function saveAuth() {
+      try {
+        localStorage.setItem(AUTH_KEY, JSON.stringify(authState));
+      } catch (_) {}
+    }
+
+    function applyServerUser(user) {
+      if (!user) return;
+      authState.user = user;
+      saveAuth();
+      stats.points = Math.max(stats.points || 0, Number(user.points) || 0);
+      stats.played = Math.max(stats.played || 0, Number(user.played) || 0);
+      stats.wins = Math.max(stats.wins || 0, Number(user.wins) || 0);
+      stats.streak = Number(user.streak) || 0;
+      stats.best = Math.max(stats.best || 0, Number(user.best_streak) || 0);
+      saveStats();
+      updateRankBadge();
+      updateAccountUI();
+    }
+
+    function updateAccountUI() {
+      const tagEl = document.getElementById("account-tag");
+      const subEl = document.getElementById("account-sub");
+      const btnOpen = document.getElementById("btn-open-auth");
+      const btnOut = document.getElementById("btn-logout");
+      const btnWelcomeAuth = document.getElementById("btn-welcome-auth");
+
+      if (authState.token && authState.user) {
+        tagEl.textContent = `@${authState.user.gamertag}`;
+        subEl.textContent = "Conectado ao Rank Geral";
+        btnOpen.classList.add("hidden");
+        btnOut.classList.remove("hidden");
+        if (btnWelcomeAuth) {
+          btnWelcomeAuth.textContent = `Jogando como @${authState.user.gamertag} ✅`;
+          btnWelcomeAuth.onclick = () => closeModal("modal-welcome");
+        }
+      } else {
+        tagEl.textContent = "Modo Offline (sem login)";
+        subEl.textContent = "Entre para aparecer no Rank Geral";
+        btnOpen.classList.remove("hidden");
+        btnOut.classList.add("hidden");
+        if (btnWelcomeAuth) {
+          btnWelcomeAuth.textContent = "Entrar / Criar Gamertag 🎮";
+          btnWelcomeAuth.onclick = () => {
+            closeModal("modal-welcome");
+            openModal("modal-auth");
+          };
+        }
+      }
+    }
+
+    async function syncScoreToServer(earned, won) {
+      if (!authState.token) return;
+      try {
+        const res = await fetch("/api/score", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${authState.token}`
+          },
+          body: JSON.stringify({ earned, won })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.user) applyServerUser(data.user);
+        }
+      } catch (_) {}
+    }
+
+    function renderLeaderboardRows(players, containerEl, limit = 50) {
+      if (!players || players.length === 0) {
+        containerEl.innerHTML = `<div class="text-xs text-[#64748B] text-center py-4 bg-white rounded-xl border border-[#D6D1C7]">Nenhum jogador pontuou ainda. Seja o 1º!</div>`;
+        return;
+      }
+      const medals = ["🥇", "🥈", "🥉"];
+      const myTag = authState.user?.gamertag?.toLowerCase();
+      containerEl.innerHTML = players.slice(0, limit).map((p, i) => {
+        const isMe = myTag && p.gamertag.toLowerCase() === myTag;
+        const { current } = getRankInfo(p.points);
+        const pos = medals[i] || `${i + 1}º`;
+        return `
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${isMe ? "bg-[#ECFDF5] border-[#34D399]" : "bg-white border-[#D6D1C7]"}">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-6 text-center text-xs font-extrabold">${pos}</span>
+              <span class="text-sm leading-none">${current.icon}</span>
+              <span class="text-xs font-bold text-[#1E293B] truncate">@${p.gamertag}</span>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="text-xs font-extrabold text-[#065F46]">${Number(p.points).toLocaleString("pt-BR")} pts</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function loadLeaderboard(targetId, limit = 50) {
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      try {
+        const res = await fetch("/api/leaderboard");
+        if (!res.ok) throw new Error("offline");
+        const data = await res.json();
+        renderLeaderboardRows(data.players || [], el, limit);
+      } catch (_) {
+        el.innerHTML = `<div class="text-xs text-[#64748B] text-center py-3 px-3 bg-white rounded-xl border border-[#D6D1C7] leading-relaxed">Rank Geral online será ativado assim que o banco <strong>Neon</strong> for conectado no <strong>Cloudflare Pages</strong>.</div>`;
+      }
+    }
+
+    // Abas do modal Rank & Comunidade
+    function switchStatsTab(tab) {
+      const myPanel = document.getElementById("panel-my-rank");
+      const globalPanel = document.getElementById("panel-global-rank");
+      const btnMy = document.getElementById("tab-my-rank");
+      const btnGlobal = document.getElementById("tab-global-rank");
+
+      if (tab === "global") {
+        myPanel.classList.add("hidden");
+        globalPanel.classList.remove("hidden");
+        btnGlobal.className = "py-1.5 rounded-lg text-xs font-bold bg-white text-[#1E293B] shadow-sm transition";
+        btnMy.className = "py-1.5 rounded-lg text-xs font-semibold text-[#64748B] transition";
+        loadLeaderboard("global-rank-list", 50);
+      } else {
+        globalPanel.classList.add("hidden");
+        myPanel.classList.remove("hidden");
+        btnMy.className = "py-1.5 rounded-lg text-xs font-bold bg-white text-[#1E293B] shadow-sm transition";
+        btnGlobal.className = "py-1.5 rounded-lg text-xs font-semibold text-[#64748B] transition";
+      }
+    }
+
+    document.getElementById("tab-my-rank").addEventListener("click", () => switchStatsTab("my"));
+    document.getElementById("tab-global-rank").addEventListener("click", () => switchStatsTab("global"));
+
     function openStatsModal() {
       const pts = stats.points || 0;
       const { current, next, pct } = getRankInfo(pts);
@@ -1046,11 +1289,79 @@
       document.getElementById("stat-winrate").textContent = `${wr}%`;
       document.getElementById("stat-streak").textContent = stats.streak;
       document.getElementById("stat-best").textContent = stats.best;
+      updateAccountUI();
+      switchStatsTab("my");
       openModal("modal-stats");
     }
 
     document.getElementById("btn-stats").addEventListener("click", openStatsModal);
     document.getElementById("btn-rank-pill").addEventListener("click", openStatsModal);
+    document.getElementById("btn-open-auth").addEventListener("click", () => {
+      closeModal("modal-stats");
+      openModal("modal-auth");
+    });
+    document.getElementById("btn-logout").addEventListener("click", () => {
+      authState = { token: null, user: null };
+      saveAuth();
+      updateAccountUI();
+      showToast("Você saiu da conta");
+    });
+
+    // Abas de Login / Cadastro
+    function setAuthMode(mode) {
+      authMode = mode;
+      const btnL = document.getElementById("auth-tab-login");
+      const btnR = document.getElementById("auth-tab-register");
+      const sub = document.getElementById("auth-submit");
+      document.getElementById("auth-error").classList.add("hidden");
+      if (mode === "register") {
+        btnR.className = "py-1.5 rounded-lg text-xs font-bold bg-white text-[#1E293B] shadow-sm transition";
+        btnL.className = "py-1.5 rounded-lg text-xs font-semibold text-[#64748B] transition";
+        sub.textContent = "Criar Gamertag e Entrar";
+      } else {
+        btnL.className = "py-1.5 rounded-lg text-xs font-bold bg-white text-[#1E293B] shadow-sm transition";
+        btnR.className = "py-1.5 rounded-lg text-xs font-semibold text-[#64748B] transition";
+        sub.textContent = "Entrar na conta";
+      }
+    }
+
+    document.getElementById("auth-tab-login").addEventListener("click", () => setAuthMode("login"));
+    document.getElementById("auth-tab-register").addEventListener("click", () => setAuthMode("register"));
+
+    document.getElementById("auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("auth-error");
+      const submitBtn = document.getElementById("auth-submit");
+      const gamertag = document.getElementById("auth-gamertag").value.trim();
+      const password = document.getElementById("auth-password").value;
+      errEl.classList.add("hidden");
+      submitBtn.disabled = true;
+
+      try {
+        const endpoint = authMode === "register" ? "/api/register" : "/api/login";
+        const payload = authMode === "register"
+          ? { gamertag, password, points: stats.points || 0, played: stats.played || 0, wins: stats.wins || 0, streak: stats.streak || 0, best: stats.best || 0 }
+          : { gamertag, password };
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || "Não foi possível conectar ao servidor.");
+        }
+        authState = { token: data.token, user: data.user };
+        applyServerUser(data.user);
+        closeModal("modal-auth");
+        showToast(`Bem-vindo, @${data.user.gamertag}!`);
+      } catch (err) {
+        errEl.textContent = err.message || "Erro ao conectar ao servidor.";
+        errEl.classList.remove("hidden");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
 
     document.querySelectorAll("[data-close]").forEach((btn) => {
       btn.addEventListener("click", () => closeModal(btn.dataset.close));
@@ -1061,11 +1372,32 @@
       saveStats();
       updateRankBadge();
       openStatsModal();
-      showToast("Estatísticas e rank zerados");
+      showToast("Estatísticas locais zeradas");
+    });
+
+    // Registro do Service Worker (PWA instalável)
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("btn-install-pwa");
+      if (btn) {
+        btn.classList.remove("hidden");
+        btn.onclick = async () => {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          btn.classList.add("hidden");
+        };
+      }
     });
 
     window.addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (document.activeElement && document.activeElement.tagName === "INPUT") return;
       if (e.key === "ArrowLeft") {
         if (!gameOver && currentCol > 0) {
           currentCol--;
@@ -1090,6 +1422,9 @@
     });
 
     initGame("solo");
+    updateAccountUI();
+    loadLeaderboard("welcome-top5", 5);
+    openModal("modal-welcome");
   </script>
 </body>
 </html>
