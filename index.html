@@ -173,7 +173,7 @@
               🌱 0 pts
             </button>
           </div>
-          <p id="mode-subtitle" class="text-[11px] text-[#64748B] mt-0.5">Solo • 6 tentativas • v7</p>
+          <p id="mode-subtitle" class="text-[11px] text-[#64748B] mt-0.5">Solo • 6 tentativas • v8</p>
         </div>
 
         <div class="flex items-center gap-1">
@@ -316,7 +316,7 @@
       </div>
 
       <p class="text-[11px] text-[#64748B] text-center leading-relaxed">
-        Multiplicadores: <strong>Solo 1×</strong> • <strong>Dueto 2×</strong> • <strong>Trio 3×</strong> • <strong>Quarteto 4×</strong> • <strong>Hexa 6×</strong> (+20% sem dica)
+        Multiplicadores: <strong>Solo 1×</strong> • <strong>Dueto 2×</strong> • <strong>Trio 3×</strong> • <strong>Quarteto 4×</strong> • <strong>Hexa 6×</strong> (com dica: 50% dos pontos)
       </p>
 
       <button id="btn-reset-stats" class="w-full py-2 rounded-xl bg-white border border-[#D6D1C7] text-xs text-[#64748B] hover:opacity-80 transition">
@@ -375,14 +375,16 @@
 
     function calculateMatchPoints(modeKey, attemptsUsed, maxAttempts, solvedCount, totalBoards, usedHint) {
       const mult = MODES[modeKey].boards; // Solo=1, Dueto=2, Trio=3, Quarteto=4, Hexa=6
+      let pts = 0;
       if (solvedCount === totalBoards) {
         const remaining = Math.max(0, maxAttempts - attemptsUsed);
-        let pts = (100 + remaining * 30) * mult;
-        if (!usedHint) pts = Math.round(pts * 1.2);
-        return pts;
+        pts = (100 + remaining * 30) * mult;
+      } else if (solvedCount > 0) {
+        // Pontos parciais se acertou alguns tabuleiros nos modos múltiplos
+        pts = solvedCount * 35 * Math.max(1, Math.floor(mult / 2));
       }
-      // Pontos parciais se acertou alguns tabuleiros nos modos múltiplos
-      return solvedCount > 0 ? solvedCount * 35 * Math.max(1, Math.floor(mult / 2)) : 0;
+      if (usedHint) pts = Math.round(pts * 0.5); // Dica reduz pontuação pela metade
+      return pts;
     }
 
     const KEYBOARD_ROWS = [
@@ -484,7 +486,7 @@
           : "mode-btn px-2.5 py-1 rounded-full text-xs font-semibold border bg-white text-[#64748B] border-[#D6D1C7] active:scale-95 transition";
       });
       const cfg = MODES[currentMode];
-      document.getElementById("mode-subtitle").textContent = `${cfg.label} • ${cfg.attempts} tentativas • v7`;
+      document.getElementById("mode-subtitle").textContent = `${cfg.label} • ${cfg.attempts} tentativas • v8`;
     }
 
     function initGame(mode = currentMode) {
